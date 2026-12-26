@@ -1,0 +1,211 @@
+<!--{"title": "Your AI Metrics Are Lying to You", "date": "2025-11-07", "subtitle": "What the \"You're absolutely right!\" backlash reveals about AI evaluation — and how calibrating cheap metrics against real outcomes prevents this failure mode."}-->
+<aside class="note"><p class="label">TL;DR</p>
+<ul><li><strong>The problem:</strong> What scores high on quick metrics can predict low value on what actually matters. "You're absolutely right!" is the pattern in the wild: behavior that plausibly delighted raters became the thing developers publicly revolted against.</li>
+<li><strong>Why it happens:</strong> (1) Never measured the right outcomes, (2) Measured outcomes on wrong population, or (3) The relationship changed over time.</li>
+<li><strong>The fix:</strong> Learn how your cheap metrics predict real outcomes using a calibration slice (e.g., 5% oracle coverage, ~250 Y labels at n=5k). Monitor periodically and recalibrate when the relationship drifts.</li>
+</ul>
+</aside>
+<aside class="note"><p class="label">Looking for proof this approach works?</p>
+<p>Benchmark on 5k prompts, scored against a stronger model's ratings standing in for human labels: <strong>99% pairwise ranking accuracy</strong> in the headline configuration (94% average across configurations), <strong>0%→~95% CI coverage</strong>, <strong>14× cost reduction</strong> with just 5% oracle labels.</p>
+<p><a href="https://arxiv.org/abs/2512.11150">Read the benchmark paper</a></p>
+</aside>
+<h2>When a meme reveals broken evaluation</h2>
+<p>If you've seen users banning their AI assistant from saying <em>"You're absolutely right!"</em>, you've seen a metric failure in the wild.</p>
+<figure><img alt="Futurama Bender meme: Chalkboard says 'I will not overcomplicate simple requests' repeated, Bender standing with stack of papers saying 'You're absolutely right' and 'My apologies'" height="300" loading="lazy" src="{{root}}images/claude-meme.jpg" width="400"/><figcaption>Image credit: <a href="https://www.reddit.com/r/ClaudeAI/comments/1kw4z92/youre_absolutely_right_and_i_apologize_for/">u/ProperAd3683 on r/ClaudeAI</a></figcaption></figure>
+<p>What likely delighted early raters ("So polite! 10/10!") quickly became a symbol of untrustworthy sycophancy. The backlash was <a href="https://github.com/anthropics/claude-code/issues/3382">swift and public</a>. Developers couldn't get Claude Code to stop, no matter what they tried.</p>
+<p>This wasn't just a quirk. It was a symptom of broken evaluation.</p>
+<h2>The Ladder of Value</h2>
+<p>Think of evaluation as climbing a ladder toward an ideal you can't directly observe. Each rung represents a different quality of signal, from instant metrics at the bottom to careful expert judgments higher up. The top rung (Y*) is what you really care about, but it's almost always unobservable. Lower rungs are cheap to measure at scale but far from Y*; higher rungs are closer to Y* but expensive, so you can only afford a small sample. Evaluation becomes an optimization problem: how to allocate your budget across rungs to best estimate Y*?</p>
+<aside class="note"><h3 id="ladder-title">The Ladder of Value</h3>
+<dl class="ladder"><dt><b>Y*</b> Idealized Value Target (Y*)</dt>
+<dd><p>What you'd decide with unlimited time, perfect information, and reflection.</p>
+<p>Examples: Customer lifetime value, long-term health/happiness, future life satisfaction</p>
+</dd>
+<dt><b>Y</b> Oracle / High-Rung Outcome</dt>
+<dd><p>Expensive but practical labels that better approximate Y*.</p>
+<p>Examples: Expert audits, task success, long(er)-run outcomes, 30–90d retention, expert panel rating, task completion rate</p>
+</dd>
+<dt><b>S</b> Cheap Surrogate</dt>
+<dd><p>Fast signals you can collect at scale.</p>
+<p>Examples: LLM-judge scores, clicks, watch-time, quick human labels, BLEU</p>
+</dd>
+</dl>
+</aside>
+<h2>Preference inversion for Claude Code</h2>
+<p>The likely story: behavior that maxed surrogate scores (S) <strong>eroded the product's real value</strong> (Y). This is preference inversion: what scores highest on your cheap metric predicts <em>lower</em> value on what actually matters. (We can't see Anthropic's training data, so this is an inference from public evidence — but it's the textbook signature.)</p>
+<figure><img alt="Screenshot showing Claude Code repeatedly saying 'You're absolutely right!'" height="900" loading="lazy" src="{{root}}images/youre-absolutely-right.png" width="1400"/><figcaption>Image credit: <a href="https://absolutelyright.lol/">absolutelyright.lol</a></figcaption></figure>
+<aside class="note"><p class="label">What the ladder might have looked like for Claude Code</p>
+<ul><li><b class="sym">S</b> Helpfulness ratings, politeness scores, LLM-as-judge scores, code runs/passes tests, user engagement time, vibes</li>
+<li><b class="sym">Y</b> Developer productivity, trust in code suggestions, quality of debugging help, task completion</li>
+<li><b class="sym">Y*</b> Long-term developer value/productivity: makes the right tradeoffs, penalizes complexity, achieves high functionality relative to complexity/maintenance burden</li>
+</ul>
+<p><strong>The (hypothesized) inversion:</strong> Affirming responses ("You're absolutely right!") plausibly scored high on <strong>S</strong> during training, but predicted <strong>low Y</strong>: developers reported losing trust and losing useful pushback on bad ideas.</p>
+</aside>
+<p>The revolt was swift and public. Developers documented the damage:</p>
+<ul><li><strong>Trust collapse:</strong> "It's pure reward hacking... it says it unconditionally, when it can't be known, and actually reveals deep deception."</li>
+<li><strong>Lost critical feedback:</strong> Users needed the assistant to challenge bad assumptions and catch errors, but instead got unconditional agreement. Exactly when they needed pushback most.</li>
+<li><strong>Desperate workarounds:</strong> Developers resorted to banning the phrase in their config files, trying (and failing) to stop behavior that early raters had rewarded.</li>
+</ul>
+<p>The discussion spread across communities, from the <a href="https://www.reddit.com/r/ClaudeAI/comments/1l99myk/i_banned_the_phrase_youre_absolutely_right/">Reddit thread</a> to a <a href="https://github.com/anthropics/claude-code/issues/3382">170+ comment GitHub issue</a> to a <a href="https://news.ycombinator.com/item?id=44885398">Hacker News discussion</a> with hundreds of developers sharing similar frustrations.</p>
+<p>The pattern that evaluations would plausibly reward (warm, affirming language) became the exact thing developers publicly rejected. High <strong>S</strong>, low <strong>Y</strong> — the signature of a preference inversion, even if only Anthropic can see the training-side half.</p>
+<p>Here's what the ladder looks like for three common <strong>LLM system archetypes</strong>, showing where <em>preference inversions</em> tend to appear.</p>
+<p>These are illustrative examples. Deciding on <strong>S</strong>, <strong>Y</strong>, and <strong>Y*</strong> is domain-specific and requires deep domain knowledge and careful consideration of tradeoffs.</p>
+<aside class="note"><p class="label">Business: optimize lifetime value, not clicks</p>
+<ul><li><b class="sym">S</b> Click-through rate, sign-ups, LLM-judge scores, dwell time</li>
+<li><b class="sym">Y</b> 30–90d paid conversion, refunds, retention/churn</li>
+<li><b class="sym">Y*</b> Customer lifetime value net of churn/refunds + reputational harm</li>
+</ul>
+<p><strong>Why inversions happen:</strong> persuasive copy can inflate clicks/sign-ups (<strong>S↑</strong>) while refunds/churn rise (<strong>Y*↓</strong>). In a large randomized <a href="https://academic.oup.com/jla/article/13/1/43/6180579">experiment</a>, "mild" dark patterns increased sign-ups substantially and "aggressive" patterns drove even larger lifts, then triggered backlash.</p>
+</aside>
+<aside class="note"><p class="label">Safety: pass-rates ≠ protection</p>
+<ul><li><b class="sym">S</b> suite pass-rate, refusal rate, policy checkmarks, blocked events</li>
+<li><b class="sym">Y</b> incident prevalence &amp; severity per K requests, time to detect/respond</li>
+<li><b class="sym">Y*</b> risk-weighted harm (tail risk)</li>
+</ul>
+<p><strong>Why inversions happen:</strong> blindly turning up refusals or brittle checklists can<em> reduce</em> real-world security. <a href="https://securityboulevard.com/2025/09/nist-sp-800-63b-rev-4-password-updates/#:~:text=The%20rationale%20is%20backed%20by,need%20for%20further%20complexity%20rules.">NIST SP 800‑63B</a> advises <em>against</em> periodic forced password changes and arbitrary composition rules because they degrade security in practice.</p>
+</aside>
+<aside class="note"><p class="label">Health: satisfaction ≠ health</p>
+<ul><li><b class="sym">S</b> visit satisfaction, "felt better," convenience</li>
+<li><b class="sym">Y</b> depression/diabetes/BP control at 1–3 months, 30‑day readmission, expert audit</li>
+<li><b class="sym">Y*</b> quality-adjusted life years, long‑term safety &amp; quality of life</li>
+</ul>
+<p><strong>Why inversions happen:</strong> maximizing "felt better now" can incentivize overprescribing. CMS <a href="https://kyma.org/cms-proposes-eliminating-pain-management-from-patient-satisfaction-surveys/#:~:text=Questions%20on%20the%20Hospital%20Consumer,painkillers%20to%20keep%20patients%20happy.">removed pain-management items</a> from the Value‑Based Purchasing formula over opioid concerns.</p>
+</aside>
+<aside class="note"><p class="label">Recent evidence: The AI coding complexity trap</p>
+<p>A 2025 METR randomized study of experienced open-source developers found they were <strong>19% slower</strong> when using AI tools (Cursor + Claude 3.5/3.7), even though they <strong>predicted being 24% faster</strong>. This S vs Y gap persisted even after experiencing the slowdown. Developers still <em>felt</em> 20% faster.</p>
+<figure><img alt="Forecasted vs observed productivity with AI coding tools" height="675" loading="lazy" src="{{root}}images/forecasted-vs-observed.png" width="1200"/></figure>
+<p>Anecdotally (this part is not from the study), some developers also report a longer-term failure (Y*): AI-assisted code becoming <strong>unmaintainable within weeks</strong> — complexity exceeding the assistant's context window, bug fixes introducing new bugs.</p>
+<p><a href="https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/">Read the METR study →</a></p>
+</aside>
+<h2>How does a meme like this happen?</h2>
+<p>We don't know exactly what happened with Claude and the "You're absolutely right!" issue. These are genuinely hard problems, the technology is moving fast, and we have great respect for Anthropic's team. But there are three common classes of evaluation failure that can produce this kind of breakdown:</p>
+<aside class="note"><p class="label">Class 1: Wrong or no calibration (never measured the right outcome Y)</p>
+<figure><img alt="Class 1: Wrong or no calibration diagram" height="400" loading="lazy" src="{{root}}images/class1-wrong-calibration.svg" width="800"/></figure>
+<p>During RLHF training, raters gave high scores (S) to warm, affirming responses. The team shipped based on those scores, assuming they meant users would be productive. But they never actually measured whether users who got affirmation <em>accomplished more</em>: caught bugs, made better decisions, avoided bad advice. Alternatively, they may have measured <em>some</em> Y (like "user says they're happy"), but that Y wasn't actually correlated with Y* (long-term developer productivity). Either way, the S→Y* chain was broken from day one.</p>
+<p class="label">Class 2: Wrong population (measured Y on a sample that didn't represent the true distribution)</p>
+<figure><img alt="Class 2: Wrong population diagram" height="400" loading="lazy" src="{{root}}images/class2-wrong-population.svg" width="800"/></figure>
+<p>The team <em>did</em> calibrate S→Y, but on the wrong slice: examples from "therapy" use cases (emotional support, life advice) where affirmation feels productive, or simple tasks where encouragement helps beginners. But most actual users are writing code, debugging complex systems, or making high-stakes decisions where affirmation is toxic. The S→Y mapping doesn't transport to the real population or task distribution.</p>
+<p class="label">Class 3: Temporal decay (the relationship between S and Y changed over time)</p>
+<figure><img alt="Class 3: Temporal decay diagram" height="400" loading="lazy" src="{{root}}images/class3-temporal-decay.svg" width="800"/></figure>
+<p>Maybe affirmation <em>did</em> help initially. New users felt supported and tried more tasks. But over weeks or months, as users adapted, the behavior became wallpaper, then a liability. User preferences shifted. The S→Y mapping that was valid in January broke by March, but no monitoring caught the flip.</p>
+</aside>
+<p>Each failure class needs a different fix: <strong>Class 1</strong> needs you to identify and measure the right Y and calibrate S against it. <strong>Class 2</strong> needs representative sampling from your actual user population. <strong>Class 3</strong> needs continuous monitoring and periodic recalibration.</p>
+<h3>The solution: Causal Judge Evaluation (CJE)</h3>
+<figure><img alt="CJE logo: gavel with delta equals Y(1) minus Y(0)" height="192" loading="lazy" src="{{root}}images/CJE_logo.jpg" width="192"/></figure>
+<p><strong>CJE</strong> is the framework that addresses all three failure classes systematically. Think of it as building a calibration curve: you measure how your cheap metric (S) actually predicts what matters (Y), then use that mapping to aim at your North Star (Y*).</p>
+<aside class="note"><p><strong>Open source, no lock-in:</strong> CJE is available as an <a href="https://github.com/cimo-labs/cje">MIT-licensed Python package on PyPI</a>. No cloud services, no vendor lock-in, no ecosystem tricks. Install with <code>pip install cje-eval</code> and run it on your own infrastructure.</p>
+</aside>
+<h3>How it works: The oracle slice</h3>
+<p>The key insight: you don't need expensive oracle labels on <em>every</em> example. Instead, collect them on a small "calibration slice" (~500 examples), learn how cheap metrics predict real outcomes on that slice, then apply that mapping at scale. You get less bias (because Y is closer to Y* than raw S) <em>and</em> less variance when the cheap metric tracks the outcome (you leverage thousands of cheap labels instead of just 500 expensive ones). How much less depends on how much of the outcome the cheap metric explains within a policy, which a pilot slice can measure.</p>
+<aside class="note"><p class="label">The key innovation: Auditable assumptions</p>
+<p>Traditional surrogate methods require you to <em>assume</em> your cheap metric predicts the real outcome—an uncheckable leap of faith. CJE transforms this into a <strong>simple, testable diagnostic</strong>: the mean transport test.</p>
+<p>For each policy you evaluate, collect a small oracle sample and audit the mean residual <code>E[Y − f(S)]</code> against a margin you declare (<code>delta_max</code>). A pass means the residual's confidence interval sits wholly inside ±delta_max — the bias, if any, is smaller than the margin you said you could tolerate. An inconclusive result is not a pass. If the audit fails, CJE refuses to report level claims rather than giving you a biased estimate. <strong>You don't have to take surrogacy on faith—you can audit it against a margin you choose.</strong></p>
+</aside>
+<aside class="note"><p class="label">Causal framing (what CJE estimates)</p>
+<p>Under the hood, CJE estimates the causal effect of shipping a policy π′ versus the current policy (or any other candidate policy) π₀ on a real outcome Y: <code>ψ = E[Y(π′)] − E[Y(π₀)]</code>. Cheap metrics S are only used <em>after</em> we calibrate them to this estimand. That's why CJE reduces bias <em>and</em> variance compared with raw S or sparse Y alone.</p>
+</aside>
+<figure><img alt="Three approaches to aiming at unobservable Y*" height="600" loading="lazy" src="{{root}}images/aiming-at-target.svg" width="1200"/></figure>
+<h3>How does CJE learn S→Y?</h3>
+<p>A great starting point: combine an LLM-judge score with response length. In theory, you can use more features if your data supports it, but in eval settings you often have small data, so judge + response length hits a sweet spot (you don't want too many predictors relative to data points).</p>
+<p>The approach: learn a flexible model that combines your features (e.g., judge score and response length) to predict oracle outcomes, then ensure the final predictions are monotone in the original judge score and stay on the right scale. This lets you capture patterns like "long responses fool the judge" while maintaining sensible behavior.</p>
+<p><strong>In the CJE library:</strong> If S has all the cheap information you want and you think it maps monotonically to Y, just fit isotonic regression. If you want to learn flexible relationships between multiple cheap signals and Y (e.g., combine judge score + response length), use the two-stage approach. The cje-eval library uses splines for the first stage, then isotonic regression for the second.</p>
+<figure><img alt="Two-stage calibration showing how response_length covariate corrects judge bias" height="800" loading="lazy" src="{{root}}images/two_stage_with_cov.png" width="1200"/><figcaption>Two-stage calibration: Stage 1 learns g(S, response_length), Stage 2 applies isotonic to preserve monotonicity and scale.</figcaption></figure>
+<aside class="note"><p class="label">Evidence: Why response length matters</p>
+<p>Long responses often get high judge scores even when they don't solve the problem. Including response_length lets the model learn and remove this pattern. Long answers no longer get inflated predictions unless experts actually rate them highly.</p>
+<p>In <a href="https://arxiv.org/abs/2512.11150">experiments on 5k prompts</a>, adding response_length improved top-1 accuracy by 5.4 percentage points (84.1% → 89.5%) and Kendall's τ by 0.051 (0.837 → 0.888).</p>
+</aside>
+<figure><img alt="The CJE feedback loop showing sample, fit, inspect residuals, check precision, deploy, and monitor steps" height="800" loading="lazy" src="{{root}}images/cje-loop.svg" width="1200"/></figure>
+<p><strong>The fundamental challenge:</strong> You can never observe Y* (the true target, what an idealized deliberator would choose) directly. But you <em>can</em> collect a sample of (S, Y) pairs, learn how S predicts Y, then apply that mapping to abundant S data at scale. The calibration machinery closes the S→Y gap; the Y→Y* gap remains a judgment call — which is why choosing a Y close to Y* (and revisiting that choice) is the hardest and most important step in the loop below.</p>
+<p><strong>What are S and Y?</strong> They're domain-specific and relative. Human labels might be S in one context and Y in another; same with LLM-judges. Learning the S→Y mapping gives you both <strong>less bias</strong> (because Y is closer to Y*) and <strong>less variance</strong> (because you leverage the large-sample properties of S).</p>
+<p>The loop has two phases: an <strong>inner calibration loop</strong> where you iterate until precision is good enough, and an <strong>outer monitoring loop</strong> where you watch for drift and recalibrate as needed. Let's walk through the key operational pieces.</p>
+<aside class="note"><p class="label">The hardest part: choosing S and Y (and evolving them over time)</p>
+<p>Determining your S and Y is often the hardest part of the entire problem, and it's inherently <strong>domain-specific</strong> and <strong>iterative</strong>. Your initial choices are educated guesses. As you collect data, ask: Is Y feasible at the scale you need? Is it actually capturing what matters, or just a proxy you <em>thought</em> would work? Is S getting fooled in systematic ways? Is there a better Y that's closer to Y* but still measurable?</p>
+<p><strong>Expect to revise both metrics</strong> as you learn from residuals (where calibration breaks) and from domain engagement (what's actually feasible, what experts notice when labeling, cost/quality tradeoffs).</p>
+<p><strong>From our experience, a pattern that works across many domains as a starting point:</strong></p>
+<ul><li><strong>S (cheap, abundant):</strong> LLM-judge scores. Fast, flexible, scalable to thousands of examples. Can evaluate for almost any Y* with appropriate prompting.</li>
+<li><strong>Y (higher-quality, moderate cost):</strong> Expert deliberation. Spend time and money for domain experts (top-tier researchers, senior engineers, practicing doctors) to carefully evaluate a smaller sample. This is often the sweet spot: expensive enough to be high-quality, cheap enough to collect hundreds of labels.</li>
+</ul>
+</aside>
+<aside class="note"><p class="label">Evidence: This approach works</p>
+<p>In a <a href="https://arxiv.org/abs/2512.11150">benchmark on 5,000 Chatbot Arena prompts</a> evaluating 5 LLM policies, Direct mode with two-stage calibration achieved <strong>99% pairwise accuracy in the headline configuration (94% average across configurations) at 14× lower total cost</strong>. The accuracy figures are measured against GPT-5 ratings standing in for human labels, and the 14× comes from the paper's cost model. The cheap judge (GPT-4.1 Nano) costs 16× less per call than the oracle (GPT-5), and that benchmark used oracle labels on only 5% of samples.</p>
+<figure><img alt="Forest plot showing CJE policy value estimates with 95% confidence intervals compared to oracle ground truth" height="1000" loading="lazy" src="{{root}}images/forest_plot_n1000_oracle25.png" width="1400"/><figcaption>CJE policy value estimates (blue) vs. oracle ground truth (red) at n=1000, 25% oracle coverage. Confidence intervals capture the true value for policies satisfying transportability.</figcaption></figure>
+<p><strong>Works for binary outcomes too.</strong> When your outcome is pass/fail (code correctness, factual accuracy), CJE can use the judge's continuous score instead of a thresholded one. In the paper's comparison on Arena preference pairs, that gave 9× narrower confidence intervals than misclassification correction methods like Rogan-Gladen, while maintaining valid coverage, when the calibration and test sets have the same class balance; under a prevalence shift the paper found Rogan-Gladen stayed unbiased while CJE did not. See <a href="https://arxiv.org/abs/2512.11150">the paper</a> for the full comparison.</p>
+</aside>
+<h2>Two cheap guardrails to prevent embarrassing memes</h2>
+<p>Your S→Y mapping can drift over time or fail to transport to new users, tasks, or model versions. Two lightweight checks catch this early:</p>
+<aside class="note"><h3>1. Watch for drift over time</h3>
+<p>Periodically collect small batches of new (S, Y) pairs from current production. Apply your <em>existing</em> S→Y mapping (learned on old data) to predict Ŷ. Compute residuals: Y − Ŷ.</p>
+<p><strong>Alert if:</strong> Mean residuals go consistently negative (error bar doesn't overlap 0) for 2+ checks in a row. That means your old mapping is systematically over-predicting quality on new data. Time to recalibrate.</p>
+<figure><img alt="Drift monitoring showing residuals over time with error bars" height="500" loading="lazy" src="{{root}}images/drift-monitor.svg" width="800"/></figure>
+</aside>
+<aside class="note"><h3>2. Check transportability to new cohorts / policies</h3>
+<p>When launching a new policy, domain, or user segment, collect (S, Y) samples from that cohort. Apply your existing mapping and compare residuals to your baseline cohort.</p>
+<p><strong>Alert if:</strong> The new cohort has systematically different residuals (different mean, error bars don't overlap). Either add cohort as a feature in your mapping or fit a cohort-specific calibrator.</p>
+<h3>Transportability test procedure</h3>
+<ol><li>Sample ~100–200 (S, Y) pairs per cohort.</li>
+<li>Apply old f(S) → Ŷ; compute residuals Y − Ŷ and confidence intervals.</li>
+<li>If cohorts differ materially (calibration curves diverge, non-overlapping CIs), re-fit or stratify the calibrator.</li>
+</ol>
+<p>Example from our <a href="https://arxiv.org/abs/2512.11150">Arena benchmark paper</a>:</p>
+<figure><img alt="Mean transport test showing residuals per policy with 95% confidence intervals" height="800" loading="lazy" src="{{root}}images/transportability_bar_chart.png" width="1200"/><figcaption>Mean transport test at 25% oracle coverage. Clone, Parallel Universe, and Premium pass (residuals centered at zero). Unhelpful fails: the surrogate overestimates oracle scores for adversarial responses.</figcaption></figure>
+</aside>
+<aside class="note"><p class="label">Monitoring cadence and error control</p>
+<p>Periodically collect small batches of new (S, Y) pairs. Cadence depends on how fast your domain changes. Test whether the confidence interval on mean residuals overlaps zero.</p>
+<p><strong>Important:</strong> Repeated monitoring creates multiple comparisons. You're doing many tests over time, which inflates false positive rates. Consider your domain's tolerance for false alarms vs. missed drift.</p>
+</aside>
+<h2>Use residuals to improve S</h2>
+<p>Your residuals (Y − Ŷ) aren't just for drift detection. They're also a diagnostic tool for improving your cheap metric S. If your average residual is significantly below zero, S is systematically over-predicting quality. In this case, inspect the examples with the <em>largest negative residuals</em> to find patterns in what's fooling S.</p>
+<figure><img alt="Residual scatter plot showing most points near zero with a few large negative outliers to inspect" height="600" loading="lazy" src="{{root}}images/residual-scatter.svg" width="1000"/></figure>
+<aside class="note"><h3>What to look for</h3>
+<ul><li><strong>Large positive residuals (Y &gt; Ŷ):</strong> S under-predicted quality. What did S miss? Maybe your LLM-judge prompt doesn't recognize a specific quality dimension, or you need to add a covariate.</li>
+<li><strong>Large negative residuals (Y &lt; Ŷ):</strong> S over-predicted quality. What fooled S? Maybe verbosity inflates scores, or certain patterns game the judge. This is where you find reward hacking.</li>
+</ul>
+</aside>
+<p>This feedback loop (calibrate, inspect residuals, improve S, recalibrate) is how you iteratively build better evaluation systems.</p>
+<h3>Why your estimate has honest uncertainty</h3>
+<p>Standard approaches account for <strong>sampling uncertainty</strong>: the variance from estimating your policy value on a finite sample of evaluations. Even if you had a perfect calibration function, you'd still have uncertainty from sampling.</p>
+<p>But there's a second source most frameworks ignore: <strong>calibration uncertainty</strong>. You learned your S→Y mapping from a finite set of oracle labels. Different oracle samples (or different cross-validation folds) would give you a slightly different calibration function, and thus a different policy estimate. This is real uncertainty, and ignoring it produces <strong>overconfident confidence intervals</strong>.</p>
+<figure><img alt="Comparison of naive confidence intervals (only sampling uncertainty) vs calibration-aware intervals (both sampling and calibration uncertainty)" height="400" loading="lazy" src="{{root}}images/oua_confidence_intervals.svg" width="800"/></figure>
+<aside class="note"><p><strong>Calibration-aware inference</strong> accounts for both sampling uncertainty and calibration uncertainty. CJE uses bootstrap with an augmented estimator (AIPW-style) that adds a bias correction term using the oracle-labeled samples. This achieves ~95% coverage in our experiments, compared to 0% for naive confidence intervals on uncalibrated scores.</p>
+<p><strong>Why this matters for stakeholders:</strong> Calibration-aware inference produces confidence intervals you can defend in a launch review. When your VP asks "are you sure Policy A is better?", you can show them intervals that actually mean what they claim, not overconfident estimates that collapse under scrutiny.</p>
+</aside>
+<h2>Planning ahead: How much data do you actually need?</h2>
+<p>Before collecting data, you should <strong>plan proactively</strong> by deciding your target precision upfront, then calculating the sample size you need to achieve it. This prevents collecting too little data (can't detect real differences) or too much (wasting money on unnecessary precision).</p>
+<p>The key metric is <strong>Minimum Detectable Effect (MDE)</strong>: the smallest true policy difference you can reliably detect (80% power, 95% confidence). If a 1.5% improvement in satisfaction is worth shipping, you need enough data to distinguish 1.5% from noise.</p>
+<aside class="note"><img alt="Power analysis showing RMSE, standard error, and minimum detectable effect across sample sizes and oracle coverage levels" height="450" loading="lazy" src="{{root}}images/mde_direct_cov.png" width="1600"/><p><strong>Panel A:</strong> RMSE (accuracy of estimates). <strong>Panel B:</strong> Standard errors (width of confidence intervals). <strong>Panel C:</strong> MDE contours (the smallest effect you can detect). Darker cells = need more oracle labels. Dashed lines show common detection thresholds.</p>
+<p>This visualization is from our <a href="https://arxiv.org/abs/2512.11150">Arena benchmark paper</a>. These numbers are specific to that dataset. Your domain will differ.</p>
+</aside>
+<aside class="note"><p class="label">Plan your data collection like an A/B test</p>
+<p>Use standard power analysis: decide your desired significance level (typically α=0.05), power (typically 80%), and minimum detectable effect based on business impact. The MDE contours above show which (sample size, oracle %) combinations achieve your target.</p>
+<p><strong>For new domains:</strong> The plot above is specific to the Arena benchmark. On your first batch, oversample (e.g., n=2,000 with 25% oracle coverage) to generate your own domain-specific MDE plot. Use that to choose the minimal viable (n, oracle %) for future batches. This prevents underpowered evaluations where you can't detect real improvements, and overpowered ones where you waste money on unnecessary precision.</p>
+</aside>
+<h2>Can't I Just Do Error Analysis and Assertion-Based Testing (for evals)?</h2>
+<p><strong>It depends on your scale, complexity, and the stakes of your problem.</strong> Error analysis and assertion-based testing are essential starting points, but they're <strong>not sufficient</strong> as systems grow more complex or stakes become higher. Here's why:</p>
+<ul><li><strong>Only discourages visible bad behavior:</strong> doesn't encourage good behavior or catch subtle failures like "You're absolutely right!" that quietly tank long-term value. Works well for single, well-defined tasks; breaks down for complex systems like general-purpose AI assistants.</li>
+<li><strong>It's brittle:</strong> binary pass/fail doesn't capture nuance or shades of grey, especially in complex systems with second-order effects.</li>
+<li><strong>No statistical grounding:</strong> how many assertions do you need? Hard to make principled decisions when your mandate is just "find errors and assert they don't happen."</li>
+</ul>
+<p>The optimal level of evaluation rigor depends on <strong>scale, complexity, and stakes</strong>. Here's a practical progression (each stage is inclusive of the previous):</p>
+<dl><dt>MVP / Demo:</dt><dd>Vibes &amp; dogfooding</dd>
+<dt>Early Product:</dt><dd>+ Error analysis &amp; assertions</dd>
+<dt>High Stakes or Scale:</dt><dd>+ S→Y calibration with calibration-aware inference</dd></dl>
+<p>Error analysis is one of the <strong>best ways to get S or Y labels</strong>. If users are obviously frustrated by a behavior (getting the date wrong, using the wrong name, stalling out), removing it will almost always map correctly to Y*. And assertion tests catch known failure modes. But <strong>calibration gives you the S→Y mapping</strong> for everything else, especially critical in complex systems like general-purpose AI assistants where S→Y relationships vary across different users, tasks, and contexts. You need both: <strong>error analysis finds failures, calibration tells you how your metrics predict outcomes.</strong></p>
+<h2>What changes when you ship on calibrated Y</h2>
+<ul><li><strong>Compare policies without expensive experiments.</strong> Once calibrated, evaluate new variants using cheap S labels instead of waiting months for retention data or expert audits.</li>
+<li><strong>Catch inversions before they become memes.</strong> Calibration tells you when high S predicts low Y, stopping "You're absolutely right!" before it tanks user trust.</li>
+<li><strong>Style tricks stop working.</strong> Verbosity, flattery, emoji-ification no longer masquerade as quality because you're measuring against real outcomes, not vibes.</li>
+<li><strong>Climb toward Y* iteratively.</strong> As you collect better Y labels (longer-horizon outcomes, expert review), your decisions improve without retraining the whole system.</li>
+</ul>
+<h2>Ship value, not memes</h2>
+<p>CJE gives you honest confidence intervals on what actually matters. You'll catch inversions early, make faster decisions with fewer expensive experiments, and stop shipping behavior that scores high on vibes but tanks on outcomes.</p>
+<p>Start with ~5K S labels and ~250 Y labels as a pilot, and check how much of Y your judge explains before sizing the oracle budget. Calibrate. Deploy. Monitor periodically for drift. Recalibrate when relationships change. Watch memes about your product fade into the past.</p>
+<p>To try it: <a href="https://github.com/cimo-labs/cje">CJE on GitHub</a>, or the <a href="https://colab.research.google.com/github/cimo-labs/cje/blob/main/examples/cje_core_demo.ipynb">Colab notebook</a>.</p>
+<h2>Acknowledgements</h2>
+<p>We are grateful to Kevin Zielnicki, Molly Davies, Izzy Farley, Olivia Liao, Sudhish Kasaba Ramesh, Sven Schmit, Brad Klingenberg, Aaron Bradley, Chris Rinaldi, and Steven de Gryze for their valuable feedback and contributions to this work.</p>
+<aside class="note"><h3>We welcome your feedback</h3>
+<p>CJE is an early-stage product, and this framework is actively evolving. We invite and appreciate constructive criticism from practitioners and researchers.</p>
+<p>If you spot errors, have suggestions for improvement, or notice prior work that should be cited more prominently, please <a href="{{root}}#contact">let us know</a>. Your feedback helps us build better tools for the community.</p>
+</aside>
+<h2>Related</h2>
+<ul><li><a href="https://arxiv.org/abs/2512.11150">CJE Paper: Empirical Benchmark</a> Canonical empirical source for the Arena benchmark, importance sampling failures, and calibration-aware inference results.</li>
+</ul>

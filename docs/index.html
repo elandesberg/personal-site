@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eddie Landesberg</title>
+<meta name="description" content="Data scientist and economist working on causal inference and AI evaluation.">
+<link rel="canonical" href="https://eddielandesberg.com/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Eddie Landesberg">
+<meta property="og:description" content="Data scientist and economist working on causal inference and AI evaluation.">
+<meta property="og:url" content="https://eddielandesberg.com/">
+<meta property="og:image" content="https://eddielandesberg.com/images/eddie-landesberg.jpg">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="home">
+<header class="intro">
+  <div>
+    <h1>Eddie Landesberg</h1>
+    <p class="lede">When can a cheap signal, such as an AI judge’s score, stand in for the outcome you actually care about, and how much should you trust the result?</p>
+  </div>
+  <img src="images/eddie-landesberg.jpg" width="480" height="480" alt="Eddie Landesberg, smiling, in round glasses and a blue sweater">
+</header>
+
+<figure class="signature">
+<svg viewBox="0 0 640 132" role="img" aria-label="Illustration. The raw judge score has a narrow interval that misses the true value. The calibrated score has a wider interval that contains it.">
+  <line class="truth" x1="392" y1="22" x2="392" y2="126"/>
+  <text class="t-truth" x="392" y="13" text-anchor="middle">true quality</text>
+  <g class="raw"><line x1="500" y1="52" x2="548" y2="52"/><line x1="500" y1="45" x2="500" y2="59"/><line x1="548" y1="45" x2="548" y2="59"/><circle cx="524" cy="52" r="5.5"/></g>
+  <text x="0" y="57">Raw judge score</text>
+  <g class="cal"><line x1="322" y1="100" x2="474" y2="100"/><line x1="322" y1="93" x2="322" y2="107"/><line x1="474" y1="93" x2="474" y2="107"/><circle cx="402" cy="100" r="5.5"/></g>
+  <text x="0" y="105">Calibrated on a few human labels</text>
+</svg>
+<figcaption>The problem I work on, as a sketch: a judge can be precise and wrong. Calibration gives a wider answer you can defend.</figcaption>
+</figure>
+
+<section>
+  <h2>About</h2>
+  <div>
+    <p>I’m a data scientist and economist working on causal inference and AI evaluation. I’m a staff data scientist at Google. Views here are my own.</p>
+    <p>At Stitch Fix I built an advertising optimization system, grounded in randomized experiments, that managed $150M a year. Before that I built the first machine-learning model on salesforce.com. I also co-founded Fondu, which built memory systems for consumer AI. I studied economics at Georgetown and analytics at Northeastern.</p>
+  </div>
+</section>
+
+<section id="research">
+  <h2>Research</h2>
+  <div>
+    <h3><a href="https://arxiv.org/abs/2512.11150">Causal Judge Evaluation: Calibrated Surrogate Metrics for LLM Systems</a></h3>
+    <p class="meta">With Manjari Narayan. Preprint, arXiv:2512.11150, December 2025.</p>
+    <p>Calibrate cheap judge scores against a small set of trusted labels, carry the calibration’s uncertainty into the answer, and test whether the calibration still holds for a new system. Benchmarked on Chatbot Arena prompts.</p>
+    <p class="meta"><a href="https://github.com/cimo-labs/cje-arena-experiments">Reproduction code</a> and <a href="https://github.com/cimo-labs/cje-arena-experiments/blob/main/erratum_rerun/DELTAS.md">erratum re-run</a></p>
+  </div>
+</section>
+
+<section id="software">
+  <h2>Software</h2>
+  <div>
+    <h3><a href="https://github.com/cimo-labs/cje">CJE</a></h3>
+    <p>An open-source Python library I started before joining Google. It compares AI systems from an LLM judge’s scores and a random sample of trusted labels, and says which claims your data can’t support yet.</p>
+    <pre><code>pip install cje-eval</code></pre>
+    <p class="meta"><a href="https://colab.research.google.com/github/cimo-labs/cje/blob/main/examples/cje_core_demo.ipynb">Notebook tutorial</a>, <a href="https://www.youtube.com/watch?v=VbSYrby8iaQ">4-minute video</a>, <a href="https://www.youtube.com/watch?v=r0dinGsPuqY">8-minute video</a></p>
+    <h3><a href="https://github.com/cimo-labs/kvault">kvault</a></h3>
+    <p>Persistent, structured memory for AI agents. Plain Markdown and a command line, with no services to run.</p>
+    <pre><code>pip install knowledgevault</code></pre>
+  </div>
+</section>
+
+<section id="talks">
+  <h2>Talks</h2>
+  <ul class="dated">
+    <li><time datetime="2026-10-29">Oct 2026</time><div><strong>Causal ML for AI Evaluation: Calibrating LLM Judges to Real World Value</strong>
+      <p>Hands-on workshop, ODSC AI West. <a href="https://github.com/cimo-labs/cje/tree/main/examples/workshops/odsc-2026">Lab materials</a></p></div></li>
+    <li><time datetime="2026-08-27">Aug 2026</time><div><strong>Causal Judge Evaluation: Moving Beyond Correlation in AI Evaluation</strong>
+      <p>Webinar, National Association for Business Economics</p></div></li>
+  </ul>
+</section>
+
+<section id="writing">
+  <h2>Writing</h2>
+  <ul class="dated">
+    <li><time datetime="2026-07-02">Jul 2026</time><div><a class="t" href="writing/belief-cartography/">Belief Cartography: Turning LLM Product Intuitions into an Experiment Portfolio</a>
+      <p>What happens when you ask an LLM which product ideas will work, then check it against 500 real A/B tests.</p></div></li>
+    <li><time datetime="2026-03-25">Mar 2026</time><div><a class="t" href="writing/calibrating-judges-to-business-value/">Calibrating LLM Judges to Business Value</a>
+      <p>Calibration, a holdout, and uncertainty for the outcome you actually care about.</p></div></li>
+    <li><time datetime="2026-03-02">Mar 2026</time><div><a class="t" href="writing/healthbench-judge-audit/">HealthBench Rubric Judgments Depend on Which Judge You Use</a>
+      <p>Two AI judges, the same medical answers, and gaps of up to 73 points on specific criteria.</p></div></li>
+    <li><time datetime="2026-02-27">Feb 2026</time><div><a class="t" href="writing/agreement-not-calibration/">High Agreement, Wrong Decisions</a>
+      <p>Why iterating a judge prompt until it agrees with your labels is training on the test set.</p></div></li>
+    <li><time datetime="2026-02-16">Feb 2026</time><div><a class="t" href="writing/offset-vs-refit/">Post-Audit Drift Correction: Offset vs EIF Correction vs Refit</a>
+      <p>A technical note on what to do after a calibration check fails.</p></div></li>
+    <li><time datetime="2025-11-07">Nov 2025</time><div><a class="t" href="writing/metrics-lying/">Your AI Metrics Are Lying to You</a>
+      <p>What the “You’re absolutely right!” meme says about AI evaluation, and how to fix it.</p></div></li>
+    <li><time datetime="2019-12-19">Dec 2019</time><div><a class="t" href="https://multithreaded.stitchfix.com/blog/2019/12/19/good-marketing-decisions/">Want to make good business decisions? Learn causality</a>
+      <p>On the Stitch Fix engineering blog.</p></div></li>
+  </ul>
+</section>
+
+<section id="contact">
+  <h2>Contact</h2>
+  <div>
+    <p>I’m happy to hear from people working on AI evaluation, measurement or causal inference. The best way to reach me is <a href="https://www.linkedin.com/in/eddie-landesberg/">LinkedIn</a>. My code is on <a href="https://github.com/elandesberg">GitHub</a>.</p>
+  </div>
+</section>
+</main>
+<footer>Eddie Landesberg. Views are my own.</footer>
+</body>
+</html>

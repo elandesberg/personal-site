@@ -1,0 +1,95 @@
+:root{
+  --bg:#fff; --ink:#1b2230; --soft:#596374; --rule:#e2e6ec; --wash:#f5f7f9; --link:#1d5b8f; --warm:#b4502a;
+  --serif:Charter,"Bitstream Charter","Sitka Text",Cambria,Georgia,serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  color-scheme:light dark;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#13171d; --ink:#e3e7ed; --soft:#9ba6b5; --rule:#2b323d; --wash:#1b2028; --link:#8fbfe8; --warm:#e5936b}
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0; background:var(--bg); color:var(--ink); font:1.125rem/1.6 var(--serif); overflow-wrap:break-word}
+a{color:var(--link); text-decoration-thickness:1px; text-underline-offset:.18em}
+a:hover{text-decoration-thickness:2px}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--link); outline-offset:3px; border-radius:2px}
+img,svg{max-width:100%; height:auto}
+h1,h2,h3{line-height:1.2; text-wrap:balance}
+p{margin:0 0 1em}
+pre{margin:0 0 1em; padding:.7em .9em; background:var(--wash); border:1px solid var(--rule); border-radius:4px; overflow-x:auto; font:.875rem/1.55 var(--mono)}
+code{font-family:var(--mono); font-size:.875em}
+pre code{font-size:inherit}
+.meta,figcaption,.dated p,footer,.back{font-family:var(--sans); font-size:.9375rem; line-height:1.5; color:var(--soft)}
+
+.home{max-width:56rem; margin:0 auto; padding:4.5rem 1.5rem 2rem}
+.intro{display:grid; grid-template-columns:1fr 9.5rem; gap:3rem; align-items:start}
+.intro h1{font-size:clamp(2.25rem,5vw,3.25rem); letter-spacing:-.015em; margin:0 0 .5em}
+.intro img{width:9.5rem; border-radius:50%}
+.lede{font-size:clamp(1.25rem,2.4vw,1.5rem); line-height:1.42; margin:0; text-wrap:pretty}
+.signature{margin:3rem 0 3.5rem}
+.signature svg{display:block; width:100%; font:15px var(--sans); fill:var(--ink)}
+.signature line{stroke-width:2.5; stroke:currentColor}
+.signature .raw{color:var(--warm); fill:var(--warm)}
+.signature .cal{color:var(--link); fill:var(--link)}
+.signature .truth{color:var(--soft); stroke-width:1.5; stroke-dasharray:4 4}
+.signature .t-truth{fill:var(--soft); font-size:13px}
+.signature figcaption{margin-top:.75rem; max-width:38rem}
+.home>section{display:grid; grid-template-columns:9rem minmax(0,1fr); gap:0 2rem; border-top:1px solid var(--rule); padding:2.25rem 0}
+.home h2{font-size:1.125rem; margin:.15em 0 0}
+.home h3{font-size:1.1875rem; margin:0 0 .3em}
+.home pre+h3,.home .meta+h3{margin-top:2rem}
+.home section>div>:last-child,.dated p{margin-bottom:0}
+.home pre{display:inline-block; padding:.35em .7em}
+.dated{list-style:none; margin:0; padding:0}
+.dated li{display:grid; grid-template-columns:5.5rem minmax(0,1fr); gap:0 1rem}
+.dated li+li{margin-top:1.4rem}
+.dated time{font-family:var(--sans); font-size:.9375rem; line-height:1.9; color:var(--soft); font-variant-numeric:tabular-nums}
+.dated strong,.dated a.t{font-weight:700; line-height:1.35}
+footer{max-width:56rem; margin:0 auto; padding:1.5rem 1.5rem 3rem}
+
+.post{max-width:43rem; margin:0 auto; padding:2.5rem 1.5rem 1rem}
+.back{margin:0 0 3rem}
+.post h1{font-size:clamp(2rem,5vw,2.75rem); letter-spacing:-.012em; margin:0 0 .4em}
+.post .lede{color:var(--soft); margin-bottom:.9rem}
+.post .date{margin-bottom:2.5rem}
+.post h2{font-size:1.5625rem; margin:2.75rem 0 .7rem}
+.post h3{font-size:1.1875rem; margin:1.9rem 0 .5rem}
+.post ul,.post ol{padding-left:1.4em; margin:0 0 1.2em}
+.post li{margin-bottom:.5em}
+.post figure{margin:2rem 0}
+.post figure img{display:block; margin:0 auto; background:#fff; border-radius:4px}
+.post figure>svg{display:block; width:100%; background:#fff; border-radius:4px; font-family:var(--sans)}
+.post>img{display:block; margin:2rem auto; background:#fff; border-radius:4px}
+figcaption{margin-top:.6rem}
+.note{margin:1.75rem 0; padding:.1rem 0 .1rem 1.25rem; border-left:3px solid var(--rule)}
+.note>:last-child{margin-bottom:0}
+.note>h3:first-child{margin-top:0}
+.label,.note-title{font-weight:700; margin-bottom:.4em}
+.steps{counter-reset:s; list-style:none; padding:0!important}
+.steps>li{counter-increment:s; position:relative; padding-left:2.25rem; margin-bottom:1.1em}
+.steps>li::before{content:counter(s); position:absolute; left:0; top:.1em; font:600 1rem/1.5 var(--sans); color:var(--soft)}
+.steps strong{display:block}
+.steps p{margin:.15em 0 0}
+.cols{display:grid; grid-template-columns:repeat(auto-fit,minmax(15rem,1fr)); gap:0 2rem}
+dl{margin:1.5rem 0} dt{font-weight:700} dd{margin:0 0 1em} dd p{margin:.15em 0 0}
+.sym{font-family:var(--sans); font-size:.875em; color:var(--link); margin-right:.15em}
+.table{overflow-x:auto; margin:1.75rem 0}
+table{border-collapse:collapse; width:100%; font:.9375rem/1.45 var(--sans); font-variant-numeric:tabular-nums}
+th,td{text-align:left; vertical-align:top; padding:.5rem .9rem .5rem 0; border-bottom:1px solid var(--rule)}
+thead th{border-bottom:2px solid var(--soft)}
+math{font-size:1.05em} math[display=block]{margin:.5rem 0 1rem; overflow-x:auto; overflow-y:hidden}
+details{margin:1.5rem 0} summary{cursor:pointer; font-family:var(--sans); font-size:1rem; margin-bottom:.8rem}
+sup{line-height:0; font-family:var(--sans)}
+
+@media (max-width:40rem){
+  body{font-size:1.0625rem}
+  .home{padding-top:2.5rem}
+  .intro{grid-template-columns:1fr; gap:1.5rem}
+  .intro img{width:6.5rem; order:-1}
+  .signature{margin:2.25rem 0 2.5rem}
+  .signature svg{font-size:21px} .signature .t-truth{font-size:19px}
+  .home>section{grid-template-columns:1fr; gap:1rem; padding:1.75rem 0}
+  .home h2{font-size:1rem; color:var(--soft); font-family:var(--sans)}
+  .dated li{grid-template-columns:1fr}
+}

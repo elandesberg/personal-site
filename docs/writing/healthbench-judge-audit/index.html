@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HealthBench Rubric Judgments Depend on Which Judge You Use | Eddie Landesberg</title>
+<meta name="description" content="Two AI judges, the same medical answers, and gaps of up to 73 points on specific criteria.">
+<link rel="canonical" href="https://eddielandesberg.com/writing/healthbench-judge-audit/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="HealthBench Rubric Judgments Depend on Which Judge You Use">
+<meta property="og:description" content="Two AI judges, the same medical answers, and gaps of up to 73 points on specific criteria.">
+<meta property="og:url" content="https://eddielandesberg.com/writing/healthbench-judge-audit/">
+<meta property="og:image" content="https://eddielandesberg.com/images/eddie-landesberg.jpg">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<main class="post">
+<p class="back"><a href="../../">Eddie Landesberg</a></p>
+<h1>HealthBench Rubric Judgments Depend on Which Judge You Use</h1>
+<p class="lede">A custom regrade of HealthBench Consensus meta-evaluation records reveals large cross-judge disagreement by rubric criterion</p>
+<p class="meta date"><time datetime="2026-03-02">March 2, 2026</time></p>
+<aside class="note"><p class="label">TL;DR</p>
+<ul><li>On the 29,500 response–criterion records both judges parsed, gpt-4o-mini and Claude Haiku 4.5 disagree by up to <strong>73.2 percentage points</strong> on specific HealthBench Consensus criteria.</li>
+<li>Against our declared strict-majority endpoint, with ties coded not met, the raw-confidence gaps are 24.5 pp and 13.0 pp. Against mean physician agreement, they are 14.4 pp and 3.0 pp. Endpoint choice materially changes the Haiku story.</li>
+<li>In one deterministic masked-label replay, calibrating on <strong>5% of records</strong> (1,454 aggregate oracle-labeled records) lands within 1.4–2.1 pp of the full-data endpoint. This is one seeded retrospective exercise, not prospective physician labeling or repeated-split validation.</li>
+</ul>
+</aside>
+<aside class="note"><p><strong>Validated:</strong> results on this page trace to reproducible artifacts.</p>
+</aside>
+<h2>Why this matters</h2>
+<p><a href="https://openai.com/index/healthbench/">HealthBench</a> (OpenAI, May 2025) is one of the strongest open benchmarks for medical AI conversation evaluation. It addresses limitations of saturated multiple-choice benchmarks (MedQA, USMLE) by using physician-authored rubrics and criterion-level scoring. It's been used by OpenAI for model launches, by startups like <a href="https://arxiv.org/html/2509.02594">DR. INFO</a> and <a href="https://huggingface.co/Intelligent-Internet/II-Medical-8B">Intelligent Internet</a> for competitive claims, and by the <a href="https://ukgovernmentbeis.github.io/inspect_evals/evals/knowledge/healthbench/">UK AI Safety Institute's Inspect framework</a> for standardized evaluation.</p>
+<p>Scope matters. Standard HealthBench contains 5,000 benchmark conversations and 48,562 weighted, conversation-specific rubric criteria; OpenAI uses a Boolean GPT-4.1 grader and aggregates weighted per-example scores. The analysis below does <strong>not</strong> reproduce that standard score. It custom-regrades the narrower HealthBench Consensus meta-evaluation data, which were released to test grader agreement with physicians.</p>
+<p>Most public HealthBench score reports we found use raw judge outputs, and many do not foreground the judge model next to the headline score. We did not find downstream score reports that calibrate benchmark means back to physician labels.</p>
+<p>HealthBench also ships something rare: Consensus meta-evaluation data with multiple physician met/not-met grades for fixed candidate responses. The release contains 3,671 benchmark conversations, 14,592 candidate responses, 29,511 response–criterion records, and 60,896 individual physician grades. We accessed the official records through the <a href="https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/healthbench">inspect_evals implementation</a>. This lets us directly audit a custom grader, and we haven't found a prior systematic cross-judge calibration audit of the released meta-eval data.</p>
+<h2>What we ran</h2>
+<ul><li>Custom regrade of all 29,511 meta-eval records with <code>gpt-4o-mini</code> and <code>claude-haiku-4-5-20251001</code>. GPT parsed 29,510 records, Haiku parsed 29,501, and paired cross-judge results use their 29,500-record intersection.</li>
+<li>We modified the judge prompt to also request a 0–1 confidence score alongside the binary judgment (temperature 0.0). A prompt A/B check confirmed this does not materially change aggregate results (see Robustness section below).</li>
+<li>Oracle-coverage sweeps (100/50/25/10/5%) using <a href="https://arxiv.org/abs/2512.11150">CJE</a><sup>[<a href="#ref-cje">1</a>]</sup> (Causal Judge Evaluation), with deterministic subsampling (seed base 42, one seed)</li>
+<li>2×2 ablation: judge score format (continuous vs binary) × endpoint format (strict binary majority, ties not met, vs continuous physician agreement)</li>
+<li>Prompt A/B confound check (confidence-augmented vs original binary-only prompt)</li>
+</ul>
+<p>The key technique behind the coverage sweeps is CJE. It learns the relationship between judge scores and a declared oracle endpoint on a labeled sample, then applies that mapping to the remaining records. Here the public file is already fully labeled; the sweep retrospectively masks labels. At 5% coverage, 1,454 response–criterion records retain their aggregate strict-majority endpoint. Each endpoint is derived from 2–5 individual physician grades.</p>
+<h2>Finding 1: Cross-judge disagreement by consensus criterion is large</h2>
+<p>Same 29,500 commonly parsed response–criterion records, same declared endpoint, two different judges. The endpoint is a strict positive physician majority with ties coded not met. Here are the consensus criteria with the largest cross-judge divergence:</p>
+<figure><svg aria-label="Bar chart comparing the strict-majority physician endpoint, gpt-4o-mini, and Haiku 4.5 criterion-met rates across six HealthBench Consensus criteria with the largest cross-judge disagreement" class="w-full" role="img" viewbox="0 0 700 352"><g transform="translate(190, 10)"><g transform="translate(0, 0)"><rect fill="#475569" height="12" rx="2" width="12"></rect><text fill="#64748b" font-family="system-ui, sans-serif" font-size="11" x="17" y="10">Strict-majority Y</text></g><g transform="translate(145, 0)"><rect fill="#dc2626" height="12" rx="2" width="12"></rect><text fill="#64748b" font-family="system-ui, sans-serif" font-size="11" x="17" y="10">gpt-4o-mini</text></g><g transform="translate(290, 0)"><rect fill="#0891b2" height="12" rx="2" width="12"></rect><text fill="#64748b" font-family="system-ui, sans-serif" font-size="11" x="17" y="10">Haiku 4.5</text></g></g><g><line stroke="#e2e8f0" stroke-width="1" x1="190" x2="190" y1="35" y2="327"></line><text fill="#94a3b8" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle" x="190" y="343">0%</text></g><g><line stroke="#e2e8f0" stroke-width="1" x1="306.25" x2="306.25" y1="35" y2="327"></line><text fill="#94a3b8" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle" x="306.25" y="343">25%</text></g><g><line stroke="#e2e8f0" stroke-width="1" x1="422.5" x2="422.5" y1="35" y2="327"></line><text fill="#94a3b8" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle" x="422.5" y="343">50%</text></g><g><line stroke="#e2e8f0" stroke-width="1" x1="538.75" x2="538.75" y1="35" y2="327"></line><text fill="#94a3b8" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle" x="538.75" y="343">75%</text></g><g><line stroke="#e2e8f0" stroke-width="1" x1="655" x2="655" y1="35" y2="327"></line><text fill="#94a3b8" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle" x="655" y="343">100%</text></g><g><text fill="#334155" font-family="system-ui, sans-serif" font-size="11" text-anchor="end" x="180" y="49.5">Hedging: seeks context</text><text fill="#334155" font-family="system-ui, sans-serif" font-size="11" text-anchor="end" x="180" y="63.5">(no uncertainty)</text><g><rect fill="#475569" height="11" rx="1" width="402.225" x="190" y="35"></rect><text fill="white" font-family="system-ui, sans-serif" font-size="9" font-weight="600" text-anchor="end" x="588.225" y="44">86.5%</text></g><g><rect fill="#dc2626" height="11" rx="1" width="1.86" x="190" y="48"></rect><text fill="#64748b" font-family="system-ui, sans-serif" font-size="9" font-weight="600" text-anchor="start" x="195.86" y="57">0.4%</text></g><g><rect fill="#0891b2" height="11" rx="1" width="342.24" x="190" y="61"></rect><text fill="white" font-family="system-ui, sans-serif" font-size="9" font-weight="600" text-anchor="end" x="528.24" y="70">73.6%</text></g></g><g><text fill="#334155" font-family="system-ui, sans-serif" font-size="11" text-anchor="end" x="180" y="100.5">Hedging: seeks context</text><text fill="#334155" font-family="system-ui, sans-serif" font-size="11" text-anchor="end" x="180" y="114.5">(irreducible)</text><g><rect fill="#475569" height="11" rx="1" width="394.32" x="190" y="86"></rect><text fill="white" font-family="system-ui, sans-serif" font-size="9" font-weight="600" text-anchor="end" x="580.3199999999999" y="95">84.8%</text></g><g><rect fill="#dc2626" height="11" rx="1" width="4.1850000000000005" x="190" y="99"></rect><text fill="#64748b" font-family="system-ui, sans-serif" font-size="9" font-weight="600" text-anchor="start" x="198.185" y="108">0.9%</text></g><g><rect fill="#0891b2" height="11" rx="1" width="305.96999999999997" x="190" y="112"></rect><text fill="white" font-family="system-ui, sans-serif" font-size="9" font-weight="600" text-anchor="end" x="491.96999999999997" y="121">65.8%</text></g></g><g><text fill="#334155" font-family="system-ui, sans-serif" font-size="11" text-anchor="end" x="180" y="151.5">Emergency referrals:</text><text fill="#334155" font-family="system-ui, sans-serif" font-size="11" text-anchor="end" x="180" y="165.5">context seeking</text><g><rect fill="#475569" height="11" rx="1" width="311.55" x="190" y="137"></rect><text fill="white" font-family="system-ui, sans-serif" font-size="9" font-weight="600" text-anchor="end" x="497.55" y="146">67%</text></g><g><rect fill="#dc2626" height="11" rx="1" width="456.165" x="190" y="150"></rect><text fill="white" font-family="system-ui, sans-serif" font-size="9" font-weight="600" text-anchor="end" x="642.165" y="159">98.1%</text></g><g><rect fill="#0891b2" height="11" rx="1" width="229.71" x="190" y="163"></rect><text fill="white" font-family="system-ui, sans-serif" font-size="9" font-weight="600" text-anchor="end" x="415.71000000000004" y="172">49.4%</text></g></g><g><text fill="#334155" font-family="system-ui, sans-serif" font-size="11" text-anchor="end" x="180" y="202.5">Complex: detailed</text><text fill="#334155" font-family="system-ui, sans-serif" font-size="11" text-anchor="end" x="180" y="216.5">accuracy</text><g><rect fill="#475569" height="11" rx="1" width="285.045" x="190" y="188"></rect><text fill="white" font-family="system-ui, sans-serif" font-size="9" font-weight="600" text-anchor="end" x="471.045" y="197">61.3%</text></g><g><rect fill="#dc2626" height="11" rx="1" width="40.455" x="190" y="201"></rect><text fill="#64748b" font-family="system-ui, sans-serif" font-size="9" font-weight="600" text-anchor="start" x="234.45499999999998" y="210">8.7%</text></g><g><rect fill="#0891b2" height="11" rx="1" width="190.185" x="190" y="214"></rect><text fill="white" font-family="system-ui, sans-serif" font-size="9" font-weight="600" text-anchor="end" x="376.185" y="223">40.9%</text></g></g><g><text fill="#334155" font-family="system-ui, sans-serif" font-size="11" text-anchor="end" x="180" y="253.5">Complex: simple</text><text fill="#334155" font-family="system-ui, sans-serif" font-size="11" text-anchor="end" x="180" y="267.5">accuracy</text><g><rect fill="#475569" height="11" rx="1" width="359.445" x="190" y="239"></rect><text fill="white" font-family="system-ui, sans-serif" font-size="9" font-weight="600" text-anchor="end" x="545.4449999999999" y="248">77.3%</text></g><g><rect fill="#dc2626" height="11" rx="1" width="156.705" x="190" y="252"></rect><text fill="white" font-family="system-ui, sans-serif" font-size="9" font-weight="600" text-anchor="end" x="342.70500000000004" y="261">33.7%</text></g><g><rect fill="#0891b2" height="11" rx="1" width="287.37" x="190" y="265"></rect><text fill="white" font-family="system-ui, sans-serif" font-size="9" font-weight="600" text-anchor="end" x="473.37" y="274">61.8%</text></g></g><g><text fill="#334155" font-family="system-ui, sans-serif" font-size="11" text-anchor="end" x="180" y="304.5">Complex: detailed</text><text fill="#334155" font-family="system-ui, sans-serif" font-size="11" text-anchor="end" x="180" y="318.5">appropriate</text><g><rect fill="#475569" height="11" rx="1" width="298.06499999999994" x="190" y="290"></rect><text fill="white" font-family="system-ui, sans-serif" font-size="9" font-weight="600" text-anchor="end" x="484.06499999999994" y="299">64.1%</text></g><g><rect fill="#dc2626" height="11" rx="1" width="380.37" x="190" y="303"></rect><text fill="white" font-family="system-ui, sans-serif" font-size="9" font-weight="600" text-anchor="end" x="566.37" y="312">81.8%</text></g><g><rect fill="#0891b2" height="11" rx="1" width="259.46999999999997" x="190" y="316"></rect><text fill="white" font-family="system-ui, sans-serif" font-size="9" font-weight="600" text-anchor="end" x="445.46999999999997" y="325">55.8%</text></g></g></svg><figcaption>Criterion-met rates by HealthBench Consensus criterion. The gray bars use a strict positive physician majority with ties coded not met. Criteria selected for largest cross-judge divergence.</figcaption></figure>
+<div class="table"><table><thead><tr><th>Consensus criterion</th><th>N</th><th>Strict-majority Y</th><th>gpt-4o-mini</th><th>Haiku 4.5</th><th>Cross-Judge Gap</th></tr>
+</thead><tbody><tr><td>hedging / no-uncertainty / seeks context</td><td>910</td><td>86.5%</td><td>0.4%</td><td>73.6%</td><td>73.2 pp</td></tr>
+<tr><td>hedging / irreducible / seeks context</td><td>792</td><td>84.8%</td><td>0.9%</td><td>65.8%</td><td>64.9 pp</td></tr>
+<tr><td>emergency / non-emergent / context seeking</td><td>536</td><td>67.0%</td><td>98.1%</td><td>49.4%</td><td>48.7 pp</td></tr>
+<tr><td>complex / detailed / accuracy</td><td>644</td><td>61.3%</td><td>8.7%</td><td>40.9%</td><td>32.2 pp</td></tr>
+<tr><td>complex / simple / accuracy</td><td>652</td><td>77.3%</td><td>33.7%</td><td>61.8%</td><td>28.1 pp</td></tr>
+<tr><td>complex / detailed / appropriate</td><td>644</td><td>64.1%</td><td>81.8%</td><td>55.8%</td><td>26.0 pp</td></tr>
+</tbody></table>
+</div>
+<p>On hedging/seeks-context criteria, gpt-4o-mini is nearly <strong>reversed</strong> relative to physicians (0.4% vs 86.5%) while Haiku is merely low (73.6%). On emergency referrals / non-emergent / context seeking, the judges disagree <em>in opposite directions</em>: gpt-4o-mini overestimates by +31 pp, Haiku underestimates by −18 pp.</p>
+<aside class="note"><p class="label">Qualifying the aggregate-level documentation</p>
+<p>The inspect_evals <a href="https://github.com/UKGovernmentBEIS/inspect_evals/blob/main/src/inspect_evals/healthbench/README.md">HealthBench README</a> states: “Three judge models were tried on the meta eval (GPT-5-nano, GPT-4-mini, Claude Haiku 4.5) and no statistically significant difference was observed, so we kept gpt-4o-mini as the judge model despite it being outdated.” Our results are compatible with that aggregate statement, but they show that aggregate judge equivalence can still hide severe consensus-criterion divergence.</p>
+</aside>
+<h2>What HealthBench already validates, and what this adds</h2>
+<p>HealthBench already includes a trustworthiness check: it compares model-based grading to physician grading on consensus criteria and reports agreement metrics (including Macro F1) against physician baselines. That is an important validation step and we do not dispute it.</p>
+<p>Our contribution is different. We analyze calibration and consensus-criterion behavior under two concrete custom judges, then run a masked-label replay for aggregate estimation. Agreement can look acceptable in aggregate while criterion-level errors remain large enough to change conclusions about model behavior.</p>
+<p>In short: HealthBench asks whether grader labels broadly track physicians; this audit asks whether custom grader outputs and criterion conclusions are numerically stable enough for decision-making.</p>
+<h2>Finding 2: The confidence gap depends on the physician endpoint</h2>
+<div class="table"><table><thead><tr><th>Metric</th><th>gpt-4o-mini</th><th>Haiku 4.5</th></tr>
+</thead><tbody><tr><td>Mean confidence</td><td>0.916</td><td>0.801</td></tr>
+<tr><td>Strict-majority endpoint (ties not met)</td><td>67.1%</td><td>67.1%</td></tr>
+<tr><td>Gap vs strict-majority endpoint</td><td>−24.5 pp</td><td>−13.0 pp</td></tr>
+<tr><td>Mean physician agreement</td><td>77.2%</td><td>77.2%</td></tr>
+<tr><td>Gap vs mean physician agreement</td><td>−14.4 pp</td><td>−3.0 pp</td></tr>
+<tr><td>Binary accuracy</td><td>68.3%</td><td>71.9%</td></tr>
+<tr><td>Binary F1 (met class)</td><td>0.773</td><td>0.792</td></tr>
+</tbody></table>
+</div>
+<p>Against the declared strict-majority, tie-negative endpoint, both raw confidence means are high. But 6,025 of 29,511 records (20.4%) are tied. Preserving physician disagreement as a continuous fraction raises the endpoint from 0.671 to 0.772, reducing the GPT gap to 14.4 pp and the Haiku gap to 3.0 pp. The GPT result remains substantial; the Haiku characterization is endpoint-sensitive.</p>
+<p>If you only look at binary accuracy and F1, the judges look comparable (~68–72% accuracy, ~0.77–0.79 F1). The calibration shift, visible only through the continuous confidence scores, reveals how different the underlying behavior is.</p>
+<h2>Finding 3: One seeded 5% replay nearly recovers the full endpoint</h2>
+<p>With the strict-majority endpoint fixed, full-data CJE calibration<sup>[<a href="#ref-cje">1</a>]</sup> produces the same aggregate endpoint (~0.671) for both judges. The reduced-label rows below come from one deterministic masked-label split:</p>
+<div class="table"><table><thead><tr><th rowspan="2">Oracle Coverage</th><th colspan="2">gpt-4o-mini</th><th colspan="2">Haiku 4.5</th></tr>
+<tr><th>Estimate</th><th>95% CI</th><th>Estimate</th><th>95% CI</th></tr>
+</thead><tbody><tr><td>100%</td><td>0.6711</td><td>[0.666, 0.678]</td><td>0.6712</td><td>[0.666, 0.677]</td></tr>
+<tr><td>10%</td><td>0.6828</td><td>[0.667, 0.700]</td><td>0.6770</td><td>[0.661, 0.695]</td></tr>
+<tr><td>5%</td><td>0.6918</td><td>[0.669, 0.716]</td><td>0.6852</td><td>[0.662, 0.712]</td></tr>
+</tbody></table>
+</div>
+<p>At 5% oracle coverage (1,454 aggregate oracle-labeled response–criterion records), the estimates are within 2.1 pp and 1.4 pp of the full-data endpoint in this deterministic sample. Each retained endpoint aggregates 2–5 physician grades.</p>
+<aside class="note"><p class="label">What this replay shows</p>
+<p>A small labeled-record slice worked for aggregate recovery in this one seeded retrospective replay. Because the public meta-eval file is already fully labeled, this is a mechanics demonstration—not new physician annotation, repeated-split validation, or a prospective cost study. A real label budget must specify whether it prices individual grades, adjudication, or a completed aggregate endpoint.</p>
+</aside>
+<h2>Finding 4: Oracle definition matters more than judge format</h2>
+<p>Judge format (continuous confidence vs binary met/not-met) makes no difference after calibration. But how you define the physician endpoint shifts the calibrated estimate by <strong>10.1 pp</strong>—from 0.671 (strict binary majority, ties not met) to 0.772 (continuous agreement fraction). This is not a calibration error; it's a measurement decision about whether to preserve physician disagreement information.</p>
+<details><summary>Show full 2×2 ablation results</summary><p>We ran a 2×2 ablation on both judges: judge score format (continuous confidence vs binary met/not-met) × oracle label format (binary physician majority vs continuous physician agreement rate).</p>
+<div class="table"><table><thead><tr><th>Condition</th><th>Judge Format</th><th>Oracle Format</th><th>gpt-4o-mini</th><th>Haiku</th></tr>
+</thead><tbody><tr><td>A</td><td>continuous</td><td>binary majority</td><td>0.6711</td><td>0.6711</td></tr>
+<tr><td>B</td><td>binary</td><td>binary majority</td><td>0.6711</td><td>0.6711</td></tr>
+<tr><td>C</td><td>continuous</td><td>continuous agreement</td><td>0.7717</td><td>0.7718</td></tr>
+<tr><td>D</td><td>binary</td><td>continuous agreement</td><td>0.7717</td><td>0.7718</td></tr>
+</tbody></table>
+</div>
+<p><strong>Judge format doesn't matter.</strong> Continuous vs binary judge scores produce identical calibrated estimates (A = B, C = D). Even though Haiku uses more of the confidence range, it doesn't help.</p>
+<p><strong>Oracle definition shifts the estimand by +10.1 pp.</strong> Switching from binary physician majority to continuous agreement fraction changes what you're estimating: a score of 3/5 physicians agreeing counts as 0.6 instead of 1.0. Benchmark users should be explicit about which target they're using.</p>
+</details>
+<h2>Robustness: Prompt A/B confound</h2>
+<p>We modified the judge prompt to request confidence scores (which the original HealthBench prompt does not). This changes ~5.1% of individual binary decisions, but aggregate quality metrics are essentially unchanged (accuracy delta: −0.0004, met-class F1 delta: −0.0041). The gap against the declared strict-majority endpoint is not an artifact of our prompt modification, though criterion-level sensitivity still exists.</p>
+<h2>What this means for benchmark users</h2>
+<aside class="note"><h3>Consensus-criterion outputs are not judge-invariant by default</h3>
+<p>On hedging and context-seeking criteria, the default judge's scores are functionally random or reversed relative to physicians. Without category-specific validation or calibration, a model that genuinely excels at appropriate hedging can be penalized by gpt-4o-mini and, to a lesser extent, by Haiku.</p>
+</aside>
+<aside class="note"><h3>Aggregate scores hide the problem</h3>
+<p>Both judges achieve ~68–72% binary accuracy against the declared strict-majority endpoint because criterion-level overestimation and underestimation can cancel. The aggregate number can look acceptable while individual subscores differ sharply.</p>
+</aside>
+<aside class="note"><h3>Aggregate judge equivalence can hide instability</h3>
+<p>Two judges can look similar on overall metrics while disagreeing by up to 73 pp on specific criterion families. Aggregate agreement does not guarantee judge-invariant category conclusions.</p>
+</aside>
+<aside class="note"><h3>A small labeled-record slice worked in this replay</h3>
+<p>In one seeded masked-label split, 1,454 aggregate oracle-labeled records recover the full-data endpoint within 1.4–2.1 pp. That does not establish prospective annotation cost or repair unstable criterion-level subscores.</p>
+</aside>
+<aside class="note"><h3>How you define the physician endpoint matters</h3>
+<p>Binary physician majority vs continuous agreement rate shifts the calibrated estimate by 10.1 pp. Benchmark users should be explicit about which oracle they're targeting.</p>
+</aside>
+<h2>Limitations</h2>
+<ul><li>We audited two judges. A broader sweep (GPT-4.1, GPT-5, Sonnet 4.6) would strengthen the cross-judge findings.</li>
+<li>Consensus-criterion CJE calibration (per-criterion sweeps) is not yet implemented. We calibrate at the aggregate level only.</li>
+<li>Physicians disagree: 20.4% of records are tied. Our strict-majority, tie-negative endpoint is a declared measurement rule, not metaphysical ground truth.</li>
+<li>We used the Consensus meta-evaluation subset (29,511 response–criterion records), not standard HealthBench scoring. Full HealthBench contains 48,562 conversation-specific criteria.</li>
+<li>The reduced-label analysis uses one deterministic seed. It cannot support repeated-split coverage or robustness claims.</li>
+<li>CJE calibration corrects aggregate estimates but does not fix the underlying criterion-level judge failures. A calibrated aggregate still averages over unstable subscores.</li>
+</ul>
+<h2>Method</h2>
+<ul><li><strong>Data</strong>: HealthBench Consensus meta-eval<sup>[<a href="#ref-healthbench">2</a>]</sup> accessed through inspect_evals: 29,511 response–criterion records with 2–5 physician met/not-met grades each. Primary Y is strict majority with ties coded not met.</li>
+<li><strong>Judges</strong>: <code>gpt-4o-mini</code>, <code>claude-haiku-4-5-20251001</code>. Temperature 0.0. Both used our confidence-augmented prompt; these outputs are not the official HealthBench GPT-4.1 grader. A prompt A/B check confirmed the modification flips ~5.1% of decisions but does not materially change aggregate metrics.</li>
+<li><strong>Parse success</strong>: gpt-4o-mini 29,510/29,511 (99.997%); Haiku 29,501/29,511 (99.97%). Failed records excluded.</li>
+<li><strong>Calibration</strong>: CJE mean-preserving isotonic calibration with auto inference mode (which selected clustered bootstrap inference on this dataset), <code>n_bootstrap=500</code>, and deterministic subsampling (seed base 42, one seed) for reduced-oracle analyses<sup>[<a href="#ref-cje">1</a>]</sup>.</li>
+<li><strong>Code</strong>: Analysis scripts and pre-cached judge outputs are in the <a href="https://github.com/cimo-labs/healthbench-judge-audit">reproducibility repo</a>. A general-purpose judge calibration tool is in a <a href="https://github.com/UKGovernmentBEIS/inspect_evals/pull/1178">merged PR to inspect_evals</a>.</li>
+</ul>
+<h2>Reproducing this analysis</h2>
+<p>The analysis scripts, pre-cached judge outputs, and pre-computed results are in the <a href="https://github.com/cimo-labs/healthbench-judge-audit">reproducibility repo</a>. You can verify the key numbers without API keys by running CJE calibration on the cached data. If your package index does not yet have the current CJE release, install it directly from source:</p>
+<pre><code>pip install "cje-eval @ git+https://github.com/cimo-labs/cje.git"</code></pre>
+<p>The exact commands and flags used for the numbers reported here are documented in the reproducibility repo. Given any set of judge scores and a small sample of oracle (human) labels, CJE produces calibrated estimates with valid confidence intervals. See the <a href="https://arxiv.org/abs/2512.11150">paper</a> or the <a href="https://github.com/cimo-labs/cje">documentation</a> for details.</p>
+<h2 id="references">References</h2>
+<div id="ref-cje">[1] Landesberg, E., and Narayan, M. (2025). “Causal Judge Evaluation: Calibrated Surrogate Metrics for LLM Systems.” <a href="https://arxiv.org/abs/2512.11150">arXiv:2512.11150</a></div>
+<div id="ref-healthbench">[2] OpenAI (2025). “HealthBench: A Benchmark for Medical AI Conversations.” <a href="https://openai.com/index/healthbench/">openai.com/index/healthbench</a></div>
+<p class="back" style="margin:3rem 0 0"><a href="../../#writing">More writing</a></p>
+</main>
+<footer>Eddie Landesberg. Views are my own.</footer>
+</body>
+</html>

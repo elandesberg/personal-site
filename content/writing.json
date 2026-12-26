@@ -1,0 +1,9 @@
+[
+  {"slug": "belief-cartography", "blurb": "What happens when you ask an LLM which product ideas will work, then check it against 500 real A/B tests."},
+  {"slug": "calibrating-judges-to-business-value", "blurb": "Calibration, a holdout, and uncertainty for the outcome you actually care about."},
+  {"slug": "healthbench-judge-audit", "blurb": "Two AI judges, the same medical answers, and gaps of up to 73 points on specific criteria."},
+  {"slug": "agreement-not-calibration", "blurb": "Why iterating a judge prompt until it agrees with your labels is training on the test set."},
+  {"slug": "offset-vs-refit", "blurb": "A technical note on what to do after a calibration check fails."},
+  {"slug": "metrics-lying", "blurb": "What the “You’re absolutely right!” meme says about AI evaluation, and how to fix it."},
+  {"url": "https://multithreaded.stitchfix.com/blog/2019/12/19/good-marketing-decisions/", "title": "Want to make good business decisions? Learn causality", "date": "2019-12-19", "blurb": "On the Stitch Fix engineering blog."}
+]

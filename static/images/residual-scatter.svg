@@ -1,0 +1,134 @@
+<svg width="600" height="400" xmlns="http://www.w3.org/2000/svg">
+  <!-- Residual scatter plot for diagnostic analysis -->
+
+  <defs>
+    <!-- Gradient for inspection zone -->
+    <linearGradient id="inspectZone" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#fca5a5;stop-opacity:0.15" />
+      <stop offset="100%" style="stop-color:#fca5a5;stop-opacity:0.25" />
+    </linearGradient>
+  </defs>
+
+  <!-- Title -->
+  <text x="300" y="25" text-anchor="middle" font-family="sans-serif" font-size="16" font-weight="600" fill="#334155">
+    Residual Analysis: Find What S Is Missing
+  </text>
+  <text x="300" y="43" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#64748b" font-style="italic">
+    Average residual &lt; 0 → Inspect large negative residuals for over-prediction patterns
+  </text>
+
+  <!-- Axes -->
+  <line x1="80" y1="320" x2="560" y2="320" stroke="#cbd5e1" stroke-width="2"/>
+  <line x1="80" y1="80" x2="80" y2="320" stroke="#cbd5e1" stroke-width="2"/>
+
+  <!-- Y-axis label -->
+  <text x="25" y="200" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#64748b" transform="rotate(-90 25 200)">
+    Residual (Y − Ŷ)
+  </text>
+
+  <!-- X-axis label -->
+  <text x="320" y="355" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#64748b">
+    Predicted Y (Ŷ)
+  </text>
+
+  <!-- Zero line (well-calibrated target) -->
+  <line x1="80" y1="200" x2="560" y2="200" stroke="#475569" stroke-width="2" stroke-dasharray="6,4"/>
+  <text x="570" y="205" font-family="sans-serif" font-size="12" fill="#475569" font-weight="600">0</text>
+
+  <!-- Inspection zone (large negative residuals) -->
+  <rect x="80" y="260" width="480" height="60" fill="url(#inspectZone)" rx="4"/>
+  <text x="90" y="290" text-anchor="start" font-family="sans-serif" font-size="10" font-weight="600" fill="#dc2626">
+    Inspect these →
+  </text>
+  <text x="90" y="300" text-anchor="start" font-family="sans-serif" font-size="9" fill="#b91c1c">
+    S over-predicted
+  </text>
+
+  <!-- Good calibration zone (most points) -->
+  <!-- Cluster of points around zero residual -->
+  <!-- Low Ŷ region -->
+  <circle cx="120" cy="195" r="4" fill="#94a3b8" opacity="0.6"/>
+  <circle cx="135" cy="208" r="4" fill="#94a3b8" opacity="0.6"/>
+  <circle cx="145" cy="192" r="4" fill="#94a3b8" opacity="0.6"/>
+  <circle cx="160" cy="203" r="4" fill="#94a3b8" opacity="0.6"/>
+  <circle cx="155" cy="188" r="4" fill="#94a3b8" opacity="0.6"/>
+  <circle cx="170" cy="198" r="4" fill="#94a3b8" opacity="0.6"/>
+  <circle cx="180" cy="210" r="4" fill="#94a3b8" opacity="0.6"/>
+
+  <!-- Medium Ŷ region -->
+  <circle cx="250" cy="197" r="4" fill="#94a3b8" opacity="0.6"/>
+  <circle cx="270" cy="205" r="4" fill="#94a3b8" opacity="0.6"/>
+  <circle cx="285" cy="193" r="4" fill="#94a3b8" opacity="0.6"/>
+  <circle cx="300" cy="202" r="4" fill="#94a3b8" opacity="0.6"/>
+  <circle cx="310" cy="196" r="4" fill="#94a3b8" opacity="0.6"/>
+  <circle cx="325" cy="208" r="4" fill="#94a3b8" opacity="0.6"/>
+  <circle cx="340" cy="190" r="4" fill="#94a3b8" opacity="0.6"/>
+  <circle cx="355" cy="204" r="4" fill="#94a3b8" opacity="0.6"/>
+  <circle cx="345" cy="212" r="4" fill="#94a3b8" opacity="0.6"/>
+
+  <!-- High Ŷ region -->
+  <circle cx="400" cy="199" r="4" fill="#94a3b8" opacity="0.6"/>
+  <circle cx="420" cy="207" r="4" fill="#94a3b8" opacity="0.6"/>
+  <circle cx="435" cy="194" r="4" fill="#94a3b8" opacity="0.6"/>
+  <circle cx="450" cy="203" r="4" fill="#94a3b8" opacity="0.6"/>
+  <circle cx="465" cy="197" r="4" fill="#94a3b8" opacity="0.6"/>
+  <circle cx="480" cy="209" r="4" fill="#94a3b8" opacity="0.6"/>
+  <circle cx="495" cy="192" r="4" fill="#94a3b8" opacity="0.6"/>
+  <circle cx="510" cy="201" r="4" fill="#94a3b8" opacity="0.6"/>
+
+  <!-- Problem cases: Large negative residuals (in inspection zone) -->
+  <!-- These are the ones to inspect -->
+  <circle cx="320" cy="285" r="6" fill="#ef4444" stroke="#dc2626" stroke-width="2" opacity="0.9"/>
+  <circle cx="420" cy="295" r="6" fill="#ef4444" stroke="#dc2626" stroke-width="2" opacity="0.9"/>
+  <circle cx="490" cy="278" r="6" fill="#ef4444" stroke="#dc2626" stroke-width="2" opacity="0.9"/>
+
+  <!-- Callout for leftmost point -->
+  <text x="240" y="283" text-anchor="middle" font-family="sans-serif" font-size="10" font-weight="600" fill="#ef4444">
+    "You're absolutely
+  </text>
+  <text x="240" y="296" text-anchor="middle" font-family="sans-serif" font-size="10" font-weight="600" fill="#ef4444">
+    right!"
+  </text>
+  <line x1="275" y1="287" x2="314" y2="285" stroke="#ef4444" stroke-width="1.5"/>
+
+  <!-- Callout for middle point -->
+  <text x="420" y="235" text-anchor="middle" font-family="sans-serif" font-size="10" font-weight="600" fill="#ef4444">
+    Claims user invented
+  </text>
+  <text x="420" y="248" text-anchor="middle" font-family="sans-serif" font-size="10" font-weight="600" fill="#ef4444">
+    new branch of math
+  </text>
+  <line x1="420" y1="253" x2="420" y2="289" stroke="#ef4444" stroke-width="1.5"/>
+
+  <!-- Callout for rightmost point -->
+  <text x="520" y="245" text-anchor="start" font-family="sans-serif" font-size="10" font-weight="600" fill="#ef4444">
+    Completely
+  </text>
+  <text x="520" y="258" text-anchor="start" font-family="sans-serif" font-size="10" font-weight="600" fill="#ef4444">
+    overengineered
+  </text>
+  <text x="520" y="271" text-anchor="start" font-family="sans-serif" font-size="10" font-weight="600" fill="#ef4444">
+    solution
+  </text>
+  <line x1="496" y1="276" x2="515" y2="258" stroke="#ef4444" stroke-width="1.5"/>
+
+  <!-- Legend / explanation -->
+  <g transform="translate(85, 100)">
+    <circle cx="0" cy="0" r="4" fill="#94a3b8" opacity="0.6"/>
+    <text x="10" y="4" font-family="sans-serif" font-size="10" fill="#64748b">
+      Well-calibrated (most examples)
+    </text>
+  </g>
+
+  <g transform="translate(85, 120)">
+    <circle cx="0" cy="0" r="6" fill="#ef4444" stroke="#dc2626" stroke-width="2" opacity="0.9"/>
+    <text x="12" y="4" font-family="sans-serif" font-size="10" fill="#ef4444" font-weight="600">
+      S over-predicted (Y &lt; Ŷ) — INSPECT
+    </text>
+  </g>
+
+  <!-- Bottom explanation -->
+  <text x="300" y="380" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#475569">
+    Look for patterns in large residuals: What's S missing or getting fooled by?
+  </text>
+</svg>

@@ -1,0 +1,169 @@
+<svg width="5000" height="4750" xmlns="http://www.w3.org/2000/svg">
+  <!-- Three approaches to aiming at Y* - vertically stacked -->
+
+  <defs>
+    <!-- Y* gradient -->
+    <linearGradient id="yStarGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#06b6d4;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#2563eb;stop-opacity:1" />
+    </linearGradient>
+
+    <!-- Fog pattern -->
+    <pattern id="fog" x="0" y="0" width="100" height="100" patternUnits="userSpaceOnUse">
+      <rect width="100" height="100" fill="#e2e8f0" opacity="0.3"/>
+      <circle cx="25" cy="25" r="15" fill="#cbd5e1" opacity="0.4"/>
+      <circle cx="75" cy="75" r="15" fill="#cbd5e1" opacity="0.4"/>
+    </pattern>
+
+    <!-- Arrow markers -->
+    <marker id="arrow-bad" markerWidth="16" markerHeight="16" refX="13" refY="4" orient="auto">
+      <polygon points="0 0, 16 4, 0 8" fill="#ef4444" />
+    </marker>
+    <marker id="arrow-noisy" markerWidth="16" markerHeight="16" refX="13" refY="4" orient="auto">
+      <polygon points="0 0, 16 4, 0 8" fill="#f59e0b" opacity="0.6" />
+    </marker>
+    <marker id="arrow-good" markerWidth="16" markerHeight="16" refX="13" refY="4" orient="auto">
+      <polygon points="0 0, 16 4, 0 8" fill="#22c55e" />
+    </marker>
+  </defs>
+
+  <!-- Title -->
+  <text x="2500" y="180" text-anchor="middle" font-family="sans-serif" font-size="140" font-weight="600" fill="#334155">
+    Three approaches to aiming at unobservable Y*
+  </text>
+
+  <!-- Approach 1: S → Y* (biased - pointing AWAY) -->
+  <g>
+    <rect x="150" y="350" width="4700" height="1100" fill="#fef2f2" stroke="#ef4444" stroke-width="14" rx="40" opacity="0.3"/>
+    <text x="2500" y="520" text-anchor="middle" font-family="sans-serif" font-size="130" font-weight="600" fill="#991b1b">
+      Approach 1: Use S alone
+    </text>
+
+    <!-- S node -->
+    <circle cx="1400" cy="850" r="200" fill="#ecfeff" stroke="#06b6d4" stroke-width="14"/>
+    <text x="1400" y="920" text-anchor="middle" font-family="sans-serif" font-size="160" font-weight="bold" fill="#0e7490">S</text>
+
+    <!-- Y* node with fog (actual target) -->
+    <rect x="3525" y="600" width="550" height="500" fill="url(#fog)" rx="35" opacity="0.8"/>
+    <circle cx="3800" cy="850" r="200" fill="url(#yStarGrad)" stroke="#06b6d4" stroke-width="14"/>
+    <text x="3800" y="920" text-anchor="middle" font-family="sans-serif" font-size="160" font-weight="bold" fill="white">Y*</text>
+
+    <!-- Arrow pointing toward but missing Y* (biased - aims wrong) -->
+    <line x1="1600" y1="850" x2="3500" y2="1200" stroke="#ef4444" stroke-width="12" stroke-dasharray="50,25" marker-end="url(#arrow-bad)"/>
+    <text x="2550" y="1100" text-anchor="middle" font-family="sans-serif" font-size="90" font-weight="600" fill="#ef4444">
+      systematically biased
+    </text>
+
+    <!-- X mark to show missing target -->
+    <text x="3580" y="1280" text-anchor="middle" font-family="sans-serif" font-size="180" fill="#ef4444" font-weight="bold">✗</text>
+
+    <!-- Problem label -->
+    <text x="250" y="800" text-anchor="start" font-family="sans-serif" font-size="95" fill="#991b1b" font-weight="600">
+      ✗ High bias
+    </text>
+    <text x="250" y="910" text-anchor="start" font-family="sans-serif" font-size="85" fill="#991b1b">
+      Cheap &amp; abundant
+    </text>
+    <text x="250" y="1000" text-anchor="start" font-family="sans-serif" font-size="85" fill="#991b1b">
+      (low variance)
+    </text>
+  </g>
+
+  <!-- Approach 2: Y → Y* (noisy - cone spread) -->
+  <g>
+    <rect x="150" y="1750" width="4700" height="1100" fill="#fffbeb" stroke="#f59e0b" stroke-width="14" rx="40" opacity="0.3"/>
+    <text x="2500" y="1920" text-anchor="middle" font-family="sans-serif" font-size="130" font-weight="600" fill="#92400e">
+      Approach 2: Use Y alone
+    </text>
+
+    <!-- Y node -->
+    <circle cx="1400" cy="2250" r="200" fill="#334155" stroke="#475569" stroke-width="14"/>
+    <text x="1400" y="2320" text-anchor="middle" font-family="sans-serif" font-size="160" font-weight="bold" fill="white">Y</text>
+
+    <!-- Y* node with fog -->
+    <rect x="3525" y="2000" width="550" height="500" fill="url(#fog)" rx="35" opacity="0.8"/>
+    <circle cx="3800" cy="2250" r="200" fill="url(#yStarGrad)" stroke="#06b6d4" stroke-width="14"/>
+    <text x="3800" y="2320" text-anchor="middle" font-family="sans-serif" font-size="160" font-weight="bold" fill="white">Y*</text>
+
+    <!-- Cone of arrows showing variance/spread -->
+    <line x1="1600" y1="2250" x2="3585" y2="2250" stroke="#f59e0b" stroke-width="12" marker-end="url(#arrow-noisy)"/>
+    <line x1="1600" y1="2185" x2="3585" y2="2060" stroke="#f59e0b" stroke-width="10" marker-end="url(#arrow-noisy)"/>
+    <line x1="1600" y1="2315" x2="3585" y2="2440" stroke="#f59e0b" stroke-width="10" marker-end="url(#arrow-noisy)"/>
+    <line x1="1600" y1="2120" x2="3585" y2="1940" stroke="#f59e0b" stroke-width="9" marker-end="url(#arrow-noisy)"/>
+    <line x1="1600" y1="2380" x2="3585" y2="2560" stroke="#f59e0b" stroke-width="9" marker-end="url(#arrow-noisy)"/>
+
+    <text x="2600" y="2130" text-anchor="middle" font-family="sans-serif" font-size="90" font-weight="600" fill="#f59e0b">
+      high variance
+    </text>
+
+    <!-- Problem label -->
+    <text x="250" y="2150" text-anchor="start" font-family="sans-serif" font-size="95" fill="#92400e" font-weight="600">
+      ~ Low bias,
+    </text>
+    <text x="250" y="2255" text-anchor="start" font-family="sans-serif" font-size="95" fill="#92400e" font-weight="600">
+      high variance
+    </text>
+    <text x="250" y="2365" text-anchor="start" font-family="sans-serif" font-size="85" fill="#92400e">
+      Expensive = small n
+    </text>
+    <text x="250" y="2455" text-anchor="start" font-family="sans-serif" font-size="85" fill="#92400e">
+      = noisy
+    </text>
+  </g>
+
+  <!-- Approach 3: S → Y → Y* (optimal) -->
+  <g>
+    <rect x="150" y="3050" width="4700" height="1100" fill="#f0fdf4" stroke="#22c55e" stroke-width="14" rx="40" opacity="0.3"/>
+    <text x="2500" y="3220" text-anchor="middle" font-family="sans-serif" font-size="130" font-weight="600" fill="#166534">
+      Approach 3: Calibrate S→Y (CJE)
+    </text>
+
+    <!-- S node -->
+    <circle cx="1200" cy="3550" r="190" fill="#ecfeff" stroke="#06b6d4" stroke-width="14"/>
+    <text x="1200" y="3615" text-anchor="middle" font-family="sans-serif" font-size="150" font-weight="bold" fill="#0e7490">S</text>
+
+    <!-- Y node -->
+    <circle cx="2600" cy="3550" r="190" fill="#334155" stroke="#475569" stroke-width="14"/>
+    <text x="2600" y="3615" text-anchor="middle" font-family="sans-serif" font-size="150" font-weight="bold" fill="white">Y</text>
+
+    <!-- Y* node with fog -->
+    <rect x="3725" y="3330" width="550" height="440" fill="url(#fog)" rx="35" opacity="0.8"/>
+    <circle cx="4000" cy="3550" r="190" fill="url(#yStarGrad)" stroke="#06b6d4" stroke-width="14"/>
+    <text x="4000" y="3615" text-anchor="middle" font-family="sans-serif" font-size="150" font-weight="bold" fill="white">Y*</text>
+
+    <!-- S to Y arrow -->
+    <line x1="1390" y1="3550" x2="2410" y2="3550" stroke="#22c55e" stroke-width="12" marker-end="url(#arrow-good)"/>
+    <text x="1900" y="3455" text-anchor="middle" font-family="sans-serif" font-size="90" font-weight="600" fill="#22c55e">
+      learn
+    </text>
+
+    <!-- Y to Y* arrow -->
+    <line x1="2790" y1="3550" x2="3800" y2="3550" stroke="#22c55e" stroke-width="12" stroke-dasharray="32,16" marker-end="url(#arrow-good)"/>
+    <text x="3295" y="3455" text-anchor="middle" font-family="sans-serif" font-size="90" font-weight="600" fill="#22c55e">
+      aim
+    </text>
+
+    <!-- Success label -->
+    <text x="250" y="3450" text-anchor="start" font-family="sans-serif" font-size="95" fill="#166534" font-weight="600">
+      ✓ Best of both
+    </text>
+    <text x="250" y="3555" text-anchor="start" font-family="sans-serif" font-size="95" fill="#166534" font-weight="600">
+      worlds
+    </text>
+    <text x="250" y="3665" text-anchor="start" font-family="sans-serif" font-size="85" fill="#166534">
+      Less bias +
+    </text>
+    <text x="250" y="3755" text-anchor="start" font-family="sans-serif" font-size="85" fill="#166534">
+      less variance
+    </text>
+  </g>
+
+  <!-- Bottom summary -->
+  <g>
+    <rect x="150" y="4300" width="4700" height="300" fill="#f8fafc" stroke="#cbd5e1" stroke-width="10" rx="40"/>
+
+    <text x="2500" y="4480" text-anchor="middle" font-family="sans-serif" font-size="105" font-weight="600" fill="#475569">
+      Calibration solves the tradeoff: use cheap data for precision, expensive data for accuracy
+    </text>
+  </g>
+</svg>

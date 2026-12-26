@@ -1,0 +1,125 @@
+<!--{"title": "Post-Audit Drift Correction: Offset vs EIF Correction vs Refit", "date": "2026-02-16", "subtitle": "Transport audits tell you when calibration has drifted. This note studies the harder follow-up question: once drift is detected, what correction should be the default?"}-->
+<aside class="note"><p><strong>Validated:</strong> results on this page trace to reproducible artifacts.</p>
+</aside>
+<aside class="note"><p class="label">Abstract</p>
+<p>We compare post-audit correction strategies for calibrated LLM judges under controlled transport drift. Methods include stale plug-in, global offset, policy-specific residual correction (AIPW/EIF-style first-moment update), and recent/pooled refits (monotone and two-stage). Global offset reduces bias relative to the stale plug-in when drift is material, but is not a robust default under structural drift. Policy-specific correction is a stronger default for first-moment drift. Refit remains necessary when residual structure is score- or covariate-conditional.</p>
+</aside>
+<aside class="note"><p class="label">TL;DR</p>
+<ul><li><strong>Global offset reduces bias when drift is material</strong> — a cheap first step that corrects common mean drift with zero model fitting. Does not help pairwise comparisons (cancels in differences).</li>
+<li><strong>Policy-specific EIF correction is the default</strong> — it captures per-policy drift that a single global offset misses, and changes relative rankings.</li>
+<li><strong>Escalate to refit only when residuals show structural drift</strong> — i.e. when the correction needed is score-conditional or covariate-conditional.</li>
+</ul>
+</aside>
+<h2>1. Problem</h2>
+<p>Let <math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>f</mi><mtext>old</mtext></msub><mo stretchy="false">(</mo><mi>S</mi><mo stretchy="false">)</mo></mrow></math> be a calibrator learned in a prior era and let the target estimand for policy <math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>p</mi></mrow></math> be the policy value <math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>θ</mi><mi>p</mi></msub><mo>=</mo><msub><mi>𝔼</mi><mi>p</mi></msub><mo stretchy="false">[</mo><mi>Y</mi><mo stretchy="false">]</mo></mrow></math>. After an audit in the new era, we need to update estimates without blindly refitting on every cycle.</p>
+<p>The key decomposition is:</p>
+<aside class="note"><p class="label">Key decomposition</p>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>θ</mi><mi>p</mi></msub><mtext>  </mtext><mo>=</mo><mtext>  </mtext><munder><munder><mrow><msub><mi>𝔼</mi><mi>p</mi></msub><mtext> ⁣</mtext><mo fence="true" maxsize="1.2em" minsize="1.2em" stretchy="true">[</mo><msub><mi>f</mi><mtext>old</mtext></msub><mo stretchy="false">(</mo><mi>S</mi><mo stretchy="false">)</mo><mo fence="true" maxsize="1.2em" minsize="1.2em" stretchy="true">]</mo></mrow><mo stretchy="true">⏟</mo></munder><mtext>old plug-in</mtext></munder><mtext>  </mtext><mo>+</mo><mtext>  </mtext><munder><munder><mrow><msub><mi>𝔼</mi><mi>p</mi></msub><mtext> ⁣</mtext><mo fence="true" maxsize="1.2em" minsize="1.2em" stretchy="true">[</mo><mi>Y</mi><mo>−</mo><msub><mi>f</mi><mtext>old</mtext></msub><mo stretchy="false">(</mo><mi>S</mi><mo stretchy="false">)</mo><mo fence="true" maxsize="1.2em" minsize="1.2em" stretchy="true">]</mo></mrow><mo stretchy="true">⏟</mo></munder><mtext>residual correction</mtext></munder></mrow></math></aside>
+<p>This identity separates the old plug-in term from the residual correction term. The correction question becomes: how rich does that residual update need to be?</p>
+<p>All post-audit corrections can be seen as choosing a function class for the residual model <math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>r</mi><mo stretchy="false">(</mo><mi>p</mi><mo separator="true">,</mo><mi>S</mi><mo separator="true">,</mo><mi>X</mi><mo stretchy="false">)</mo><mo>=</mo><mi>𝔼</mi><mo stretchy="false">[</mo><mi>Y</mi><mo>−</mo><msub><mi>f</mi><mtext>old</mtext></msub><mo stretchy="false">(</mo><mi>S</mi><mo separator="true">,</mo><mi>X</mi><mo stretchy="false">)</mo><mo>∣</mo><mi>p</mi><mo separator="true">,</mo><mi>S</mi><mo separator="true">,</mo><mi>X</mi><mo stretchy="false">]</mo></mrow></math>:</p>
+<aside class="note"><ul><li><strong>Global offset:</strong> <math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>r</mi><mo>=</mo><mi>c</mi></mrow></math> (constant)</li>
+<li><strong>Policy offset:</strong> <math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>r</mi><mo>=</mo><mi>r</mi><mo stretchy="false">(</mo><mi>p</mi><mo stretchy="false">)</mo></mrow></math> (per-policy constant)</li>
+<li><strong>Monotone refit:</strong> <math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>r</mi><mo>=</mo><mi>r</mi><mo stretchy="false">(</mo><mi>S</mi><mo stretchy="false">)</mo></mrow></math> (score-conditional, shape-constrained)</li>
+<li><strong>Two-stage refit:</strong> <math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>r</mi><mo>=</mo><mi>r</mi><mo stretchy="false">(</mo><mi>S</mi><mo separator="true">,</mo><mi>X</mi><mo stretchy="false">)</mo></mrow></math> (covariate-conditional)</li>
+</ul>
+</aside>
+<h2>2. Methods Compared</h2>
+<p>We evaluate seven methods, grouped into three tiers:</p>
+<p class="label">Baseline</p>
+<p><code>old_plugin</code></p>
+<p>Use the stale calibrator as-is, with no correction. Lower bound for comparison. Fixes policy means only; does not repair conditional calibration or thresholds.</p>
+<p class="label">Corrections (no refit)</p>
+<p><code>old_plus_global_offset</code></p>
+<p>Add one shared residual mean across all policies. Reduces bias when common mean drift is material and audit size is nontrivial. <strong>Note:</strong> because the same <math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mover accent="true"><mi>δ</mi><mo>^</mo></mover></mrow></math> is added to all policies, it cancels in pairwise differences and does not affect relative rankings.</p>
+<p><code>old_plus_policy_offset</code></p>
+<p>AIPW/EIF-style first-moment correction estimated per policy. Captures policy-level drift and changes relative rankings. Assumes audit labels are approximately representative within each policy (or inclusion-weighted).</p>
+<p class="label">Refits (new model)</p>
+<p><code>recent_refit_monotone</code></p>
+<p>Monotone (isotonic) calibrator re-trained on new-era audit data only.</p>
+<p><code>pooled_refit_monotone</code></p>
+<p>Monotone calibrator re-trained on old + new data pooled. Mean-preserving on the pooled mixture, not necessarily on the new-era distribution alone.</p>
+<p><code>recent_refit_two_stage</code></p>
+<p>Two-stage (monotone + linear) calibrator on new-era data only. Handles covariate-conditional drift.</p>
+<p><code>pooled_refit_two_stage</code></p>
+<p>Two-stage calibrator on pooled data. Most expressive but most data-hungry.</p>
+<p>In practice, the main operational tradeoff is between global offset, policy-specific correction, and recent refits.</p>
+<h2>3. EIF-Style Correction Intuition</h2>
+<p>Global offset applies one shared correction to all policies. Define <math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mover accent="true"><mi>δ</mi><mo>^</mo></mover></mrow></math> as the mean residual under a chosen reference mixture over policies (e.g., audit sampling distribution or production traffic mix):</p>
+<aside class="note"><p class="label">Global offset</p>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mover accent="true"><mi>θ</mi><mo>^</mo></mover><mi>p</mi></msub><mo>=</mo><msub><mover accent="true"><mi>𝔼</mi><mo stretchy="true">^</mo></mover><mi>p</mi></msub><mtext> ⁣</mtext><mo fence="true" maxsize="1.2em" minsize="1.2em" stretchy="true">[</mo><msub><mi>f</mi><mtext>old</mtext></msub><mo stretchy="false">(</mo><mi>S</mi><mo stretchy="false">)</mo><mo fence="true" maxsize="1.2em" minsize="1.2em" stretchy="true">]</mo><mo>+</mo><mover accent="true"><mi>δ</mi><mo>^</mo></mover></mrow></math></aside>
+<p>Policy-specific correction estimates the residual first moment per policy:</p>
+<aside class="note"><p class="label">Policy-specific correction</p>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mover accent="true"><mi>θ</mi><mo>^</mo></mover><mi>p</mi></msub><mo>=</mo><msub><mover accent="true"><mi>𝔼</mi><mo stretchy="true">^</mo></mover><mi>p</mi></msub><mtext> ⁣</mtext><mo fence="true" maxsize="1.2em" minsize="1.2em" stretchy="true">[</mo><msub><mi>f</mi><mtext>old</mtext></msub><mo stretchy="false">(</mo><mi>S</mi><mo stretchy="false">)</mo><mo fence="true" maxsize="1.2em" minsize="1.2em" stretchy="true">]</mo><mo>+</mo><msub><mover accent="true"><mi>𝔼</mi><mo stretchy="true">^</mo></mover><mrow><mtext>audit</mtext><mo separator="true">,</mo><mi>p</mi></mrow></msub><mtext> ⁣</mtext><mo fence="true" maxsize="1.2em" minsize="1.2em" stretchy="true">[</mo><mi>Y</mi><mo>−</mo><msub><mi>f</mi><mtext>old</mtext></msub><mo stretchy="false">(</mo><mi>S</mi><mo stretchy="false">)</mo><mo fence="true" maxsize="1.2em" minsize="1.2em" stretchy="true">]</mo></mrow></math></aside>
+<p>This is the standard AIPW/EIF one-step estimator for <math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>𝔼</mi><mi>p</mi></msub><mo stretchy="false">[</mo><mi>Y</mi><mo stretchy="false">]</mo></mrow></math>, using <math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>f</mi><mtext>old</mtext></msub><mo stretchy="false">(</mo><mi>S</mi><mo stretchy="false">)</mo></mrow></math> as the outcome regression. The old calibrator acts as a control variate to reduce variance, while the residual term restores unbiasedness for the mean as long as the audit is representative within each policy.</p>
+<aside class="note"><p class="label">Key Insight</p>
+<p>Policy-specific correction captures drift that a single global offset misses, without the cost of full recalibration. Because it estimates a per-policy <math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mover accent="true"><mi>δ</mi><mo>^</mo></mover><mi>p</mi></msub></mrow></math>, it changes pairwise differences and relative rankings — unlike a global offset, which cancels in comparisons.</p>
+</aside>
+<h2>4. Experiment Design</h2>
+<p>We simulate two time periods (old calibration era, new evaluation era), four policy families, and controlled drift in the judge-to-oracle relationship.</p>
+<p class="label">Drift scenarios</p>
+<code>intercept_shift</code><p>Uniform additive bias — all scores shift by a constant. Easiest for offset to fix.</p>
+<code>slope_shift</code><p>Score-dependent drift — high scores drift more than low. Global offset undercorrects.</p>
+<code>nonlinear_shift</code><p>Non-monotone distortion of the score–outcome relationship. Requires richer correction.</p>
+<code>covariate_interaction_shift</code><p>Drift depends on covariates, not just scores. Only two-stage refit captures this.</p>
+<p class="label">Audit profiles</p>
+<code>base_heavy</code><p>Non-representative audit — oversamples the baseline policy (75%). Stress-tests mismatch between the audit mixture and the evaluation mixture.</p>
+<code>balanced</code><p>Representative audit — equal coverage across policies (25% each). Favors all methods equally.</p>
+<p>Main metrics are policy-mean MAE/RMSE, ranking accuracy, and transport status from audit diagnostics.</p>
+<h2>5. Empirical Pattern</h2>
+<ol><li>Global offset reduces bias relative to stale plug-in when mean drift is material.</li>
+<li>Under slope and nonlinear drift, global offset leaves substantial residual error.</li>
+<li>Policy-specific correction closes much of that gap and often approaches monotone refit.</li>
+<li>Under covariate-interaction drift, two-stage refit remains best.</li>
+</ol>
+<aside class="note"><p class="label">When to escalate</p>
+<p>When residuals are score-conditional or covariate-conditional, first-moment correction is insufficient — refit is necessary. Check the diagnostic plots below before deciding.</p>
+</aside>
+<figure><img alt="Method comparison at max audit size across drift scenarios and audit profiles" height="2560" loading="lazy" src="{{root}}images/method-mae-at-max-audit.png" width="2000"/><figcaption><strong>Figure 1:</strong> At larger audit sizes, policy-specific correction and refits dominate global offset under structural drift.</figcaption></figure>
+<figure><img alt="MAE versus audit size comparing global offset, policy offset, and recent monotone refit" height="2560" loading="lazy" src="{{root}}images/offset-vs-refit-by-audit-size.png" width="2000"/><figcaption><strong>Figure 2:</strong> As audit size increases, policy-specific residual correction remains consistently stronger than a single global offset.</figcaption></figure>
+<h2>6. What to Plot After an Audit</h2>
+<p>The recommendation “escalate to refit when residuals show structural drift” requires knowing what to look at. After collecting audit labels, plot the following:</p>
+<p class="label">Residual vs score (binned)</p>
+<p>Bin <math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>Y</mi><mo>−</mo><msub><mi>f</mi><mtext>old</mtext></msub><mo stretchy="false">(</mo><mi>S</mi><mo stretchy="false">)</mo></mrow></math> by score decile. A flat residual curve means offset suffices. A trend means score-conditional refit is needed.</p>
+<p class="label">Residual vs key covariates</p>
+<p>Check response length, refusal rate, tool-use indicators, or any feature you suspect interacts with drift. Systematic patterns signal covariate-conditional drift.</p>
+<p class="label">Policy-by-score interaction</p>
+<p>Overlay binned residual curves per policy. If curves diverge, a single global or even per-policy offset is insufficient — the drift structure differs across policies.</p>
+<h2>7. Recommended Post-Audit Protocol</h2>
+<aside class="note"><p class="label">Recommended protocol</p>
+<ol><li>1<p class="label">Always report the corrected estimate</p>
+<p>Use policy-specific EIF correction (bootstrap + per-policy residual update) as the default. It is unbiased for the mean under representative auditing and handles most first-moment drift.</p>
+</li>
+<li>2<p class="label">Run global offset as a sanity check</p>
+<p>Compare global and policy-specific corrections. If they diverge substantially, drift is heterogeneous across policies.</p>
+</li>
+<li>3<p class="label">Use residual diagnostics to decide on refit</p>
+<p>Plot residuals vs score and covariates (Section 6). If residuals are flat, first-moment correction suffices. If score- or covariate-conditional, escalate to monotone or two-stage refit.</p>
+</li>
+<li>4<p class="label">Use two-stage refit for covariate-conditional drift</p>
+<p>When drift depends on observables beyond the score itself. Pooled refits should be recency-weighted if the goal is accuracy on the new era.</p>
+</li>
+</ol>
+</aside>
+<aside class="note"><p class="label">Selection bias caveat</p>
+<p>Do not use the transport test as a switch that toggles correction on/off. If you only correct when the test rejects, you introduce selection bias: near <math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>δ</mi><mo>=</mo><mn>0</mn></mrow></math>, you correct only when the estimate is large by chance. Instead, always report the EIF-corrected estimate, and use residual diagnostics to decide whether the old calibrator should be <em>trusted going forward</em> or replaced.</p>
+</aside>
+<aside class="note"><p class="label">Uncertainty</p>
+<p>For offsets and EIF corrections, uncertainty is dominated by the audit residual term and scales like <math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>O</mi><mo stretchy="false">(</mo><mn>1</mn><mi mathvariant="normal">/</mi><msqrt><mi>m</mi></msqrt><mo stretchy="false">)</mo></mrow></math> where <math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>m</mi></mrow></math> is the number of oracle labels. For refits, bootstrap with calibration refits is the safest default. This links directly to the CJE variance decomposition and explains why naive plug-in CIs fail at low oracle fractions.</p>
+</aside>
+<h2>8. Assumptions</h2>
+<p class="label">Audit representativeness</p>
+<p>The EIF correction is unbiased when audit labels are an approximately random subsample within each policy's evaluation distribution. If you do targeted auditing (oversample uncertain prompts, extremes of <math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>S</mi></mrow></math>), you need inclusion-probability weighting in the residual term.</p>
+<p class="label">Goal: policy means vs conditional calibration</p>
+<p>Offsets (global or per-policy) fix the <strong>policy mean</strong> only. They do not repair conditional calibration, subgroup validity, or threshold-based decisions (“ship if score &gt; 0.75”). For those, refit is necessary.</p>
+<p class="label">Bootstrap for learned corrections</p>
+<p>Any method that learns from audit data (including EIF correction) should use bootstrap or cross-fitting for honest uncertainty quantification.</p>
+<h2>9. Reproducibility</h2>
+<p>All experiments are in the repo-level workspace (outside PyPI runtime surface):</p>
+<pre><code>python experiments/offset_vs_refit/offset_vs_refit_simulation.py --n-reps 60 --audit-sizes 20,50,100,200</code></pre>
+<aside class="note"><p>Source: <a href="https://github.com/cimo-labs/cje/tree/main/experiments/offset_vs_refit">github.com/cimo-labs/cje/experiments/offset_vs_refit</a></p>
+</aside>
+<h2>Related</h2>
+<ul><li><a href="{{root}}writing/metrics-lying/">Your AI Metrics Are Lying to You</a></li>
+<li><a href="https://arxiv.org/abs/2512.11150">CJE benchmark paper</a></li>
+<li><a href="https://github.com/cimo-labs/cje">CJE docs and quickstart</a></li>
+</ul>

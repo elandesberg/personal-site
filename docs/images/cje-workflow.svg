@@ -1,0 +1,125 @@
+<svg viewBox="0 0 800 520" xmlns="http://www.w3.org/2000/svg" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+  <defs>
+    <!-- Subtle shadow filter -->
+    <filter id="shadow" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+    <!-- Arrow markers -->
+    <marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,1 L7,4 L0,7" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arr-cyan" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,1 L7,4 L0,7" fill="none" stroke="#0891b2" stroke-width="1.5" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arr-red" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,1 L7,4 L0,7" fill="none" stroke="#ef4444" stroke-width="1.5" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arr-green" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,1 L7,4 L0,7" fill="none" stroke="#22c55e" stroke-width="1.5" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="800" height="520" fill="#f8fafc" rx="12"/>
+
+  <!-- ═══════════ STEP 1 ═══════════ -->
+  <g filter="url(#shadow)">
+    <rect x="40" y="60" width="155" height="130" fill="white" stroke="#e2e8f0" stroke-width="1.5" rx="10"/>
+  </g>
+  <!-- Step number badge -->
+  <circle cx="66" cy="82" r="14" fill="#0891b2"/>
+  <text x="66" y="87" text-anchor="middle" font-size="12" font-weight="700" fill="white">1</text>
+  <!-- Icon: magnifying glass / score -->
+  <text x="140" y="90" text-anchor="middle" font-size="24">🔍</text>
+  <text x="117" y="120" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">Score broadly</text>
+  <text x="117" y="138" text-anchor="middle" font-size="10.5" fill="#64748b">Run your LLM judge</text>
+  <text x="117" y="152" text-anchor="middle" font-size="10.5" fill="#64748b">on all eval data</text>
+  <text x="117" y="172" text-anchor="middle" font-size="9" fill="#94a3b8" font-style="italic">Cheap &amp; fast</text>
+
+  <!-- Arrow 1→2 -->
+  <line x1="195" y1="125" x2="233" y2="125" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <!-- ═══════════ STEP 2 ═══════════ -->
+  <g filter="url(#shadow)">
+    <rect x="240" y="60" width="155" height="130" fill="white" stroke="#e2e8f0" stroke-width="1.5" rx="10"/>
+  </g>
+  <circle cx="266" cy="82" r="14" fill="#0891b2"/>
+  <text x="266" y="87" text-anchor="middle" font-size="12" font-weight="700" fill="white">2</text>
+  <text x="340" y="90" text-anchor="middle" font-size="24">🏷️</text>
+  <text x="317" y="120" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">Label a slice</text>
+  <text x="317" y="138" text-anchor="middle" font-size="10.5" fill="#64748b">Measure business</text>
+  <text x="317" y="152" text-anchor="middle" font-size="10.5" fill="#64748b">outcome on 5–25%</text>
+  <text x="317" y="172" text-anchor="middle" font-size="9" fill="#94a3b8" font-style="italic">Your oracle signal</text>
+
+  <!-- Arrow 2→3 -->
+  <line x1="395" y1="125" x2="433" y2="125" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <!-- ═══════════ STEP 3 ═══════════ -->
+  <g filter="url(#shadow)">
+    <rect x="440" y="60" width="155" height="130" fill="white" stroke="#e2e8f0" stroke-width="1.5" rx="10"/>
+  </g>
+  <circle cx="466" cy="82" r="14" fill="#0891b2"/>
+  <text x="466" y="87" text-anchor="middle" font-size="12" font-weight="700" fill="white">3</text>
+  <text x="540" y="90" text-anchor="middle" font-size="24">📐</text>
+  <text x="517" y="120" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">Learn mapping</text>
+  <text x="517" y="138" text-anchor="middle" font-size="10.5" fill="#64748b">Isotonic regression:</text>
+  <text x="517" y="152" text-anchor="middle" font-size="10.5" fill="#64748b">judge → outcome</text>
+  <text x="517" y="172" text-anchor="middle" font-size="9" fill="#94a3b8" font-style="italic">No hyperparameters</text>
+
+  <!-- Arrow 3→4 -->
+  <line x1="595" y1="125" x2="633" y2="125" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <!-- ═══════════ STEP 4 ═══════════ -->
+  <g filter="url(#shadow)">
+    <rect x="640" y="60" width="125" height="130" fill="white" stroke="#0891b2" stroke-width="2" rx="10"/>
+  </g>
+  <circle cx="666" cy="82" r="14" fill="#0891b2"/>
+  <text x="666" y="87" text-anchor="middle" font-size="12" font-weight="700" fill="white">4</text>
+  <text x="720" y="90" text-anchor="middle" font-size="24">📊</text>
+  <text x="702" y="118" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">Estimate</text>
+  <text x="702" y="138" text-anchor="middle" font-size="10.5" fill="#64748b">Calibrated values</text>
+  <text x="702" y="152" text-anchor="middle" font-size="10.5" fill="#64748b">+ honest CIs</text>
+  <text x="702" y="172" text-anchor="middle" font-size="9" fill="#0891b2" font-weight="600">Ship with confidence</text>
+
+  <!-- ═══════════ DIVIDER ═══════════ -->
+  <line x1="40" y1="220" x2="760" y2="220" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"/>
+  <text x="400" y="248" text-anchor="middle" font-size="11" fill="#94a3b8" font-weight="600" letter-spacing="1.5">ONGOING MONITORING</text>
+
+  <!-- Arrow from Step 4 down to Transport Audit -->
+  <path d="M702,190 L702,280" stroke="#94a3b8" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+
+  <!-- ═══════════ TRANSPORT AUDIT ═══════════ -->
+  <g filter="url(#shadow)">
+    <rect x="580" y="285" width="245" height="100" fill="white" stroke="#6366f1" stroke-width="2" rx="10"/>
+  </g>
+  <text x="702" y="312" text-anchor="middle" font-size="14" font-weight="700" fill="#312e81">Transport Audit</text>
+  <text x="702" y="332" text-anchor="middle" font-size="10.5" fill="#64748b">Label 40–60 fresh samples weekly</text>
+  <text x="702" y="348" text-anchor="middle" font-size="10.5" fill="#64748b">Test: does calibration still hold?</text>
+  <text x="702" y="370" text-anchor="middle" font-size="10" fill="#6366f1" font-family="monospace">audit_transportability()</text>
+
+  <!-- ═══════════ PASS PATH ═══════════ -->
+  <line x1="580" y1="335" x2="510" y2="335" stroke="#22c55e" stroke-width="1.5" marker-end="url(#arr-green)"/>
+  <g filter="url(#shadow)">
+    <rect x="360" y="300" width="150" height="70" fill="#f0fdf4" stroke="#22c55e" stroke-width="1.5" rx="10"/>
+  </g>
+  <text x="435" y="325" text-anchor="middle" font-size="13" font-weight="700" fill="#166534">✓ PASS</text>
+  <text x="435" y="344" text-anchor="middle" font-size="10.5" fill="#15803d">Keep using calibration</text>
+  <text x="435" y="358" text-anchor="middle" font-size="10.5" fill="#15803d">Continue monitoring</text>
+
+  <!-- Arrow looping back from PASS to Transport Audit (next week) -->
+  <path d="M435,370 L435,405 L702,405 L702,385" stroke="#22c55e" stroke-width="1.5" fill="none" stroke-dasharray="5,3" marker-end="url(#arr-green)"/>
+  <text x="568" y="420" text-anchor="middle" font-size="9" fill="#22c55e" font-style="italic">next cycle</text>
+
+  <!-- ═══════════ FAIL PATH ═══════════ -->
+  <line x1="702" y1="385" x2="702" y2="440" stroke="#ef4444" stroke-width="0" fill="none"/>
+  <path d="M702,385 L702,445" stroke="#ef4444" stroke-width="1.5" fill="none" marker-end="url(#arr-red)"/>
+  <g filter="url(#shadow)">
+    <rect x="620" y="450" width="165" height="55" fill="#fef2f2" stroke="#ef4444" stroke-width="1.5" rx="10"/>
+  </g>
+  <text x="702" y="473" text-anchor="middle" font-size="13" font-weight="700" fill="#991b1b">✗ FAIL</text>
+  <text x="702" y="492" text-anchor="middle" font-size="10.5" fill="#b91c1c">Recalibrate (→ Step 2)</text>
+
+  <!-- Arrow from FAIL back to Step 2 -->
+  <path d="M620,477 L317,477 L317,190" stroke="#ef4444" stroke-width="1.5" fill="none" stroke-dasharray="5,3" marker-end="url(#arr-red)"/>
+  <text x="460" y="470" text-anchor="middle" font-size="9" fill="#ef4444" font-style="italic">collect fresh oracle labels</text>
+</svg>
