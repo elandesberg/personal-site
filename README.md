@@ -17,8 +17,8 @@ Then rebuild:
 python3 build.py
 ```
 
-This writes the site to `docs/`, which GitHub Pages serves. It stops with an error if an
-internal link or image is broken.
+This writes the site to `docs/`. It stops with an error if an internal link or image is
+broken. Commit and push to `main`, and Vercel publishes `docs/` within a minute.
 
 To look at it before publishing:
 
@@ -36,4 +36,5 @@ old address.
 
 ## Change the site's address
 
-Edit `SITE` at the top of `build.py` and rebuild.
+Edit `SITE` at the top of `build.py` and rebuild. Then add the new address to the
+`personal-site` project in Vercel and point its DNS there.

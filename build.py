@@ -64,7 +64,6 @@ def build_site():
     shutil.rmtree(OUT, ignore_errors=True)
     shutil.copytree(HERE / "static", OUT, ignore=shutil.ignore_patterns(".DS_Store"))
     write(OUT, ".nojekyll", "")
-    write(OUT, "CNAME", SITE.split("//")[1])  # tells GitHub Pages the address
     rows = []
     for item in json.loads((HERE / "content/writing.json").read_text(encoding="utf-8")):
         if "slug" in item:
