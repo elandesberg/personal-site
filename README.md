@@ -30,9 +30,11 @@ Then open http://localhost:4180.
 
 ## Old addresses
 
-`redirects.json` lists every page of the old website and where it goes now. The build turns
-it into small forwarding pages in `old-domain/`. That folder is published separately, at the
-old address.
+`redirects.json` lists every page of the old cimolabs.com and where it goes now: `@/...` is a
+page here, `retired` is a page that was not kept. The build turns it into `old-domain/`, which
+a second Vercel project, `cimolabs-forwarding`, serves at cimolabs.com. It holds no content of
+its own, so leave it alone unless a link needs changing. Keep renewing cimolabs.com: old links
+and its email depend on it.
 
 ## Change the site's address
 

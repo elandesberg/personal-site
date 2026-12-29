@@ -1,0 +1,170 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "",
+  "buildCommand": "",
+  "outputDirectory": ".",
+  "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/",
+      "destination": "https://eddielandesberg.com/",
+      "permanent": true
+    },
+    {
+      "source": "/about",
+      "destination": "https://eddielandesberg.com/",
+      "permanent": true
+    },
+    {
+      "source": "/contact",
+      "destination": "https://eddielandesberg.com/#contact",
+      "permanent": true
+    },
+    {
+      "source": "/blog",
+      "destination": "https://eddielandesberg.com/#writing",
+      "permanent": true
+    },
+    {
+      "source": "/research",
+      "destination": "https://eddielandesberg.com/#research",
+      "permanent": true
+    },
+    {
+      "source": "/learn",
+      "destination": "https://eddielandesberg.com/#writing",
+      "permanent": true
+    },
+    {
+      "source": "/glossary",
+      "destination": "https://github.com/cimo-labs/cje/blob/main/cje/diagnostics/README.md",
+      "permanent": true
+    },
+    {
+      "source": "/playbook",
+      "destination": "https://github.com/cimo-labs/cje/blob/main/PLAYBOOK.md",
+      "permanent": true
+    },
+    {
+      "source": "/playbook/conclusion",
+      "destination": "https://github.com/cimo-labs/cje/blob/main/PLAYBOOK.md",
+      "permanent": true
+    },
+    {
+      "source": "/playbook/limitations",
+      "destination": "https://github.com/cimo-labs/cje/blob/main/cje/diagnostics/README.md",
+      "permanent": true
+    },
+    {
+      "source": "/playbook/assumptions",
+      "destination": "https://github.com/cimo-labs/cje/blob/main/cje/diagnostics/README.md",
+      "permanent": true
+    },
+    {
+      "source": "/cje",
+      "destination": "https://github.com/cimo-labs/cje",
+      "permanent": true
+    },
+    {
+      "source": "/cje/installation",
+      "destination": "https://github.com/cimo-labs/cje",
+      "permanent": true
+    },
+    {
+      "source": "/cje/in-action",
+      "destination": "https://colab.research.google.com/github/cimo-labs/cje/blob/main/examples/cje_core_demo.ipynb",
+      "permanent": true
+    },
+    {
+      "source": "/cje/assumptions",
+      "destination": "https://github.com/cimo-labs/cje/blob/main/cje/diagnostics/README.md",
+      "permanent": true
+    },
+    {
+      "source": "/docs/pillar-a-cje",
+      "destination": "https://github.com/cimo-labs/cje",
+      "permanent": true
+    },
+    {
+      "source": "/docs/pillar-a-cje/:path+",
+      "destination": "https://github.com/cimo-labs/cje",
+      "permanent": true
+    },
+    {
+      "source": "/blog/quickstart",
+      "destination": "https://github.com/cimo-labs/cje",
+      "permanent": true
+    },
+    {
+      "source": "/blog/cimo-framework",
+      "destination": "https://github.com/cimo-labs/cje",
+      "permanent": true
+    },
+    {
+      "source": "/blog/label-budgeting",
+      "destination": "https://github.com/cimo-labs/cje/blob/main/guides/evaluation-planning.md",
+      "permanent": true
+    },
+    {
+      "source": "/blog/metrics-lying",
+      "destination": "https://eddielandesberg.com/writing/metrics-lying/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/agreement-not-calibration",
+      "destination": "https://eddielandesberg.com/writing/agreement-not-calibration/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/calibrating-judges-to-business-value",
+      "destination": "https://eddielandesberg.com/writing/calibrating-judges-to-business-value/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/belief-cartography",
+      "destination": "https://eddielandesberg.com/writing/belief-cartography/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/healthbench-judge-audit",
+      "destination": "https://eddielandesberg.com/writing/healthbench-judge-audit/",
+      "permanent": true
+    },
+    {
+      "source": "/research/healthbench-judge-audit",
+      "destination": "https://eddielandesberg.com/writing/healthbench-judge-audit/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/offset-vs-refit",
+      "destination": "https://eddielandesberg.com/writing/offset-vs-refit/",
+      "permanent": true
+    },
+    {
+      "source": "/research/offset-vs-refit",
+      "destination": "https://eddielandesberg.com/writing/offset-vs-refit/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/arena-experiment",
+      "destination": "https://arxiv.org/abs/2512.11150",
+      "permanent": true
+    },
+    {
+      "source": "/blog/arena-experiment-summary",
+      "destination": "https://arxiv.org/abs/2512.11150",
+      "permanent": true
+    },
+    {
+      "source": "/research/arena-experiment",
+      "destination": "https://arxiv.org/abs/2512.11150",
+      "permanent": true
+    },
+    {
+      "source": "/research/cje-technical-report",
+      "destination": "https://arxiv.org/abs/2512.11150",
+      "permanent": true
+    }
+  ]
+}

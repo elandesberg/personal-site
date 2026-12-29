@@ -5,7 +5,7 @@
 
 Writes two folders:
   docs/        the personal site
-  old-domain/  small pages that forward every old cimolabs.com address
+  old-domain/  forwarding rules for every old cimolabs.com address
 """
 import html
 import json
@@ -16,7 +16,6 @@ from pathlib import Path
 from urllib.parse import urldefrag
 
 SITE = "https://eddielandesberg.com"
-OLD_HOST = "cimolabs.com"
 HERE = Path(__file__).resolve().parent
 OUT, OLD = HERE / "docs", HERE / "old-domain"
 
@@ -90,29 +89,32 @@ def build_site():
           '<main class="post">\n<h1>Page not found</h1>\n<p>Try the <a href="{{root}}">home page</a>.</p>\n</main>', "/"))
 
 
-def stub(old, target):
-    """A page at the old address: forwards at once, or says plainly that the page is retired."""
+def notice(title, body):
     style = "<style>:root{color-scheme:light dark}body{font:1.1rem/1.6 Georgia,serif;max-width:36rem;margin:4rem auto;padding:0 1.5rem}</style>"
-    top = '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'
-    if target == "retired":
-        return (f'{top}<meta name="robots" content="noindex">\n<title>Page retired</title>\n{style}\n</head>\n<body>\n<h1>This page has been retired</h1>\n'
-                f'<p>It was an early essay or draft from CIMO Labs. You can look for an '
-                f'<a href="https://web.archive.org/web/2026/https://www.cimolabs.com{old}">archived copy</a>, '
-                f'or see <a href="{SITE}/#writing">Eddie Landesberg’s current writing</a>.</p>\n</body>\n</html>\n')
-    url = html.escape(target, quote=True)
-    return (f'{top}<title>Moved</title>\n<link rel="canonical" href="{url}">\n<meta http-equiv="refresh" content="0; url={url}">\n{style}\n</head>\n'
-            f'<body>\n<p>This page has moved to <a href="{url}">{url}</a>.</p>\n</body>\n</html>\n')
+    return ('<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+            f'<meta name="robots" content="noindex">\n<title>{title}</title>\n{style}\n</head>\n<body>\n<h1>{title}</h1>\n{body}\n</body>\n</html>\n')
 
 
 def build_old_domain():
+    """Redirects for pages that moved, and a short notice for pages that were retired."""
     shutil.rmtree(OLD, ignore_errors=True)
     moves = json.loads((HERE / "redirects.json").read_text(encoding="utf-8"))
+    rules = []
     for old, target in moves.items():
-        target = SITE + target[1:] if target.startswith("@") else target
-        write(OLD, (old.strip("/") + "/index.html").lstrip("/"), stub(old, target))
-    write(OLD, "404.html", stub("/", SITE + "/"))
-    write(OLD, ".nojekyll", "")
-    write(OLD, "CNAME", OLD_HOST)
+        if target.startswith("retired"):
+            copy = target.partition(":")[2] or old
+            write(OLD, old.strip("/") + "/index.html", notice("This page has been retired",
+                  f'<p>It was an early essay or draft from CIMO Labs. You can read an '
+                  f'<a href="https://web.archive.org/web/2026/https://www.cimolabs.com{copy}">archived copy</a>, '
+                  f'or see <a href="{SITE}/#writing">Eddie Landesberg\u2019s current writing</a>.</p>'))
+        else:
+            goal = SITE + target[1:] if target.startswith("@") else target
+            rules.append({"source": old, "destination": goal, "permanent": True})
+    write(OLD, "404.html", notice("Page not found",
+          f'<p>The CIMO Labs site has moved to <a href="{SITE}/">eddielandesberg.com</a>.</p>'))
+    write(OLD, "vercel.json", json.dumps({"$schema": "https://openapi.vercel.sh/vercel.json", "framework": None,
+          "installCommand": "", "buildCommand": "", "outputDirectory": ".", "trailingSlash": False,
+          "redirects": rules}, indent=2) + "\n")
     return moves
 
 
